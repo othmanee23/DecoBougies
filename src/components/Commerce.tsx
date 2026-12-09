@@ -1,0 +1,58 @@
+'use client'
+import {useEffect,useRef,useState} from 'react'
+import type {RetailProduct} from '@/lib/products'
+type Item={id:string;quantity:number}
+const key='deco-cart-v1'
+const fmt=(n:number)=>new Intl.NumberFormat('fr-MA',{style:'currency',currency:'MAD'}).format(n/100)
+function readCart():Item[]{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v.filter(x=>typeof x.id==='string'&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=99):[]}catch{return []}}
+function useCart(){
+ const [items,setItems]=useState<Item[]>([]),[ready,setReady]=useState(false)
+ useEffect(()=>{setItems(readCart());setReady(true)},[])
+ function update(next:Item[]){setItems(next);localStorage.setItem(key,JSON.stringify(next))}
+ return {items,ready,update}
+}
+function useCatalog(initial:RetailProduct[]|null){
+ const [products,setProducts]=useState<RetailProduct[]>(initial||[]),[loading,setLoading]=useState(initial===null),[error,setError]=useState('')
+ useEffect(()=>{if(initial!==null)return;let active=true;fetch('/api/store/products',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Catalogue indisponible. Réessayez.');return r.json()}).then(v=>{if(active)setProducts(v)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[initial])
+ return {products,loading,error}
+}
+export function Boutique({products}:{products:RetailProduct[]}){
+ const cart=useCart(),[notice,setNotice]=useState('')
+ const add=(p:RetailProduct)=>{const old=cart.items.find(i=>i.id===p.id),q=(old?.quantity||0)+1;if(q>p.maxPerOrder){setNotice('Quantité maximale atteinte.');return}cart.update([...cart.items.filter(i=>i.id!==p.id),{id:p.id,quantity:q}]);setNotice(p.name+' ajouté au panier.')}
+ return <><div className="shop-eyebrow">Les objets / Boutique particuliers</div><h1>Une lumière.<br/><em>Chez vous.</em></h1><p>Sélectionnez vos créations, composez votre panier et transmettez votre demande de commande. Nous vous recontactons sur WhatsApp pour confirmer les disponibilités, la livraison et les modalités de paiement.</p><a className="shop-link" href="/panier">Mon panier ({cart.items.reduce((a,b)=>a+b.quantity,0)}) ↗</a>{notice&&<p aria-live="polite" className="shop-notice">{notice}</p>}{!products.length?<div className="shop-notice" style={{marginTop:28}}>La boutique sera ouverte lorsque les premières références et leurs prix auront été renseignés. Découvrez notre <a href="/produits"><u>catalogue</u></a>.</div>:<div className="shop-grid">{products.map(p=><article className="shop-card" key={p.id}><div className="shop-photo">{p.image?<img src={p.image} alt={p.alt} loading="lazy" width="640" height="480"/>:<span>Visuel à venir</span>}</div><h2><a href={'/boutique/'+p.slug}>{p.name}</a></h2><p>{p.description}</p><p className="shop-price">{fmt(p.priceMinor)}</p><button className="shop-btn" disabled={!cart.ready} onClick={()=>add(p)}>Ajouter au panier <span>+</span></button></article>)}</div>}</>
+}
+export function CartOrCheckout({checkout}:{checkout:boolean}){
+ const cart=useCart(),{products,loading,error}=useCatalog(null),[pending,setPending]=useState(false),[notice,setNotice]=useState('')
+ const request=useRef<{signature:string;id:string}|null>(null)
+ const lookup=new Map(products.map(p=>[p.id,p]));const subtotal=cart.items.reduce((s,i)=>s+(lookup.get(i.id)?.priceMinor||0)*i.quantity,0)
+ const invalid=cart.items.some(i=>!lookup.has(i.id)||i.quantity>(lookup.get(i.id)?.maxPerOrder||0))
+ async function submit(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();if(pending||invalid||!cart.items.length)return
+  const fd=new FormData(e.currentTarget),values=Object.fromEntries(fd)
+  let rid=crypto.randomUUID()
+  const signature=JSON.stringify({items:cart.items,...values})
+  if(request.current?.signature===signature)rid=request.current.id
+  request.current={signature,id:rid}
+  setPending(true);setNotice('')
+  try{const r=await fetch('/api/store/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,consent:fd.get('consent')==='on',items:cart.items,requestId:rid})});const v=await r.json();if(!r.ok)throw Error(v.error||'Impossible de transmettre la commande.');sessionStorage.setItem('deco-receipt',v.reference);request.current=null;cart.update([]);location.assign('/commande-recue')}catch(e){setNotice(e instanceof Error?e.message:'Envoi impossible.')}finally{setPending(false)}
+ }
+ return <><div className="shop-eyebrow">Boutique / {checkout?'Coordonnées':'Votre sélection'}</div><h1>{checkout?'Finaliser':'Votre'}<br/><em>{checkout?'la demande.':'panier.'}</em></h1>
+ <p>Pas de paiement en ligne. Le montant des produits est indicatif avant confirmation des disponibilités et des frais de livraison sur WhatsApp.</p>
+ {!cart.ready||loading?<p>Chargement…</p>:error?<p role="alert" className="shop-notice">{error}</p>:!cart.items.length?<><p>Votre panier est vide.</p><a className="shop-btn" href="/boutique">Découvrir la boutique ↗</a></>:<div className="shop-layout"><div>{checkout?<form className="shop-form" onSubmit={submit}>
+ <label className="shop-field">Nom complet *<input name="name" autoComplete="name" required minLength={2} maxLength={120}/></label>
+ <label className="shop-field">Numéro WhatsApp *<input name="phone" type="tel" autoComplete="tel" placeholder="+212…" required maxLength={30}/></label>
+ <label className="shop-field">Email (facultatif)<input name="email" type="email" autoComplete="email" maxLength={254}/></label>
+ <label className="shop-field">Ville *<input name="city" autoComplete="address-level2" required minLength={2} maxLength={100}/></label>
+ <label className="shop-field">Adresse de livraison *<textarea name="address" autoComplete="street-address" required minLength={5} maxLength={300}/></label>
+ <label className="shop-field">Instructions (facultatif)<textarea name="notes" maxLength={700}/></label>
+ <label className="shop-consent"><input type="checkbox" name="consent" required/><span>J’accepte le traitement de mes données pour cette demande et que Déco Bougies me contacte sur WhatsApp. <a href="/politique-confidentialite">Confidentialité</a>.</span></label>
+ <button disabled={pending||invalid} className="shop-btn" type="submit">{pending?'Transmission…':'Envoyer ma commande'} ↗</button>{notice&&<p role="alert" className="shop-notice">{notice}</p>}
+ </form>:<>{cart.items.map(i=>{const p=lookup.get(i.id);return <div className="shop-row" key={i.id}><div><strong>{p?.name||'Référence indisponible'}</strong><div>{p?fmt(p.priceMinor*i.quantity):'À retirer'}</div></div><label>Qté <input aria-label={'Quantité '+(p?.name||i.id)} inputMode="numeric" type="number" min="1" max={p?.maxPerOrder||99} value={i.quantity} onChange={e=>{const q=Number(e.target.value);if(Number.isInteger(q)&&q>=1&&q<=(p?.maxPerOrder||99))cart.update(cart.items.map(x=>x.id===i.id?{...x,quantity:q}:x))}}/></label><button onClick={()=>cart.update(cart.items.filter(x=>x.id!==i.id))}>Retirer</button></div>})}<a className="shop-link" href="/boutique">Continuer ma sélection ↗</a></>}</div><aside className="shop-summary"><h2>Votre sélection</h2>{cart.items.map(i=><p key={i.id}>{i.quantity} × {lookup.get(i.id)?.name||'Indisponible'}</p>)}<hr/><p className="shop-price">Sous-total : {fmt(subtotal)}</p><p>Livraison : à confirmer.<br/>Paiement : à convenir.</p>{invalid&&<p role="alert">Un article n’est plus disponible ou dépasse la quantité autorisée. <a href="/panier"><u>Modifier le panier</u></a>.</p>}{checkout?<a className="shop-link" href="/panier">Modifier le panier</a>:!invalid&&<a className="shop-btn" href="/checkout">Passer au checkout ↗</a>}</aside></div>}</>
+}
+export function Receipt(){const [reference,setReference]=useState('');useEffect(()=>{const v=sessionStorage.getItem('deco-receipt')||'';if(/^DB-[0-9A-F]{16}$/.test(v))setReference(v)},[]);return <><div className="shop-eyebrow">Boutique / Confirmation</div><h1>{reference?'Merci pour':'Votre'}<br/><em>{reference?'votre demande.':'sélection.'}</em></h1>{reference?<><p className="shop-notice">Votre commande a été enregistrée. Référence : <strong>{reference}</strong>.</p><p>Nous vous contacterons sur WhatsApp pour confirmer les disponibilités, la livraison et les modalités de paiement.</p></>:<p>Aucune réception confirmée pour cette visite. Retrouvez la boutique ou votre panier.</p>}<a className="shop-btn" href="/boutique">Retour à la boutique ↗</a></>}
+
+export function RetailDetail({product:p}:{product:RetailProduct}){
+ const cart=useCart(),[quantity,setQuantity]=useState(1),[notice,setNotice]=useState('')
+ function add(){const existing=cart.items.find(i=>i.id===p.id);const q=(existing?.quantity||0)+quantity;if(q>p.maxPerOrder){setNotice('Quantité maximale dépassée.');return}cart.update([...cart.items.filter(i=>i.id!==p.id),{id:p.id,quantity:q}]);setNotice('Ajouté au panier.')}
+ return <><a className="shop-link" href="/boutique">← Boutique</a><div className="shop-layout"><div className="shop-photo">{p.image?<img src={p.image} alt={p.alt} width="640" height="480" fetchPriority="high"/>:<span>Visuel à venir</span>}</div><div><div className="shop-eyebrow">{p.sku} / Les objets</div><h1 style={{fontSize:'clamp(2.8rem,5vw,5rem)'}}>{p.name}</h1><p>{p.description}</p><p className="shop-price">{fmt(p.priceMinor)}</p><label className="shop-field">Quantité<input type="number" min={1} max={p.maxPerOrder} value={quantity} onChange={e=>{const q=Number(e.target.value);if(Number.isInteger(q)&&q>=1&&q<=p.maxPerOrder)setQuantity(q)}}/></label><div style={{marginTop:18}}><button disabled={!cart.ready} className="shop-btn" onClick={add}>Ajouter au panier +</button></div><p aria-live="polite">{notice}</p><a className="shop-link" href="/panier">Voir mon panier ↗</a><p>Disponibilité, livraison et paiement à confirmer manuellement sur WhatsApp.</p></div></div></>
+}

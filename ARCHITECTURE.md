@@ -1,0 +1,51 @@
+# Déco Bougies — architecture technique finale proposée & intégration V4
+Version technique 1 · Décembre 2026
+
+## 1. Choix d'architecture
+Next.js App Router + TypeScript (front public, génération statique, routes serveur) ; Payload CMS intégré (administration, produit/média, commandes, leads) ; SQLite en développement, PostgreSQL en production. Même déploiement logique, séparation stricte UI public, admin et traitement serveur. Le checkout ne collecte pas de carte bancaire. WhatsApp est un canal de traitement humain après enregistrement de la commande, jamais un substitut à la base.
+
+## 2. Parcours et règles
+- B2C : /boutique → /boutique/[slug] → /panier → /checkout → /commande-recue.
+- Panier local : produit + quantité seulement. Checkout : nom, numéro WhatsApp, ville, adresse, notes et email facultatif ; consentement explicite. Pas d'inscription obligatoire ni de paiement connecté.
+- L'API valide le contenu, recalcule le prix depuis les produits actifs en base, limite les quantités et crée une commande avec identifiant unique. La confirmation ne s'affiche qu'après succès et le panier est alors vidé. Clé d'idempotence par soumission (réessais du même envoi).
+- L'admin ouvre la liste des commandes, accède au détail, au sous-total enregistré, aux coordonnées, aux notes internes et à un lien WhatsApp pré-rempli. Il confirme disponibilité, frais de livraison et modalités de paiement manuellement. Le statut n'est jamais modifié par un clic WhatsApp.
+- Workflow : Nouvelle → Contactée → Confirmée → En préparation → Expédiée → Livrée. Annulation admise jusqu'à la livraison ; confirmation directe autorisée à partir de Nouvelle. Historique horodaté; prix et quantités de commande figés. Pas de réservation de stock automatique à ce stade.
+- B2B : /professionnels et pages secteurs, collections, catalogue professionnel, sur-mesure, formulaires devis, contact. Une demande crée un lead séparé ; aucun checkout imposé à un professionnel.
+- Les prix affichés sont issus d'un produit actif, en MAD. Livraison et paiement à convenir. Aucun prix, stock ou délai de marque inventé.
+
+## 3. Modèle de données
+| Entité | Rôle | Accès |
+|---|---|---|
+| Users | Authentification des administrateurs | utilisateurs authentifiés |
+| Products | SKU, slug, famille, prix centimes MAD, disponibilité de vente, quantité max, média | lecture produits actifs publique, écriture admin |
+| Media | Images catalogue et alt | lecture des médias publics, édition admin |
+| Orders | Référence, client, lignes figées, sous-total, livraison confirmée, statut, historique, notes | uniquement admin ; création via API serveur contrôlée |
+| Leads | Demande devis, catalogue, contact, source, contenu, statut et suivi | uniquement admin ; création via API serveur contrôlée |
+Les pages historiques sont intégrées en contenu versionné et statique. Le CMS ne rend pas encore ces pages éditables en blocs ; cette modularisation est une amélioration technique planifiée. Les URL de P1/P2 (inspirations, réalisations, pages conditionnelles et anglais) restent non publiées tant que leurs contenus n'existent pas.
+
+## 4. Architecture des routes et SEO
+- 27 pages éditoriales prérendues + vue 404 ; pages commerce boutique et fiches produits dynamiques, panier/checkout/confirmation noindex.
+- Métadonnées tirées du registre route par route, HTML initial complet, liens en URL propres, canonicals après activation du domaine. Sitemap XML sélectif avec routes publiques et fiches produits actives, robots.txt distinct. La fiche concept de bougie pilier reste noindex avant validation. Pages légales, devis et confirmations hors sitemap.
+- Organization, BreadcrumbList et Product/Offer selon type de page : ne pas inventer l'availability réelle, les avis ou les coordonnées. Les hiérarchies éditoriales doivent être revues avant lancement.
+- En environnement de développement et staging, SITE_INDEXABLE=false. Le domaine et le statut juridique conditionnent l'activation ; il ne suffit pas de rendre le serveur accessible. Les contenus de pages produits doivent être uniques, réels et correctement renseignés au CMS.
+
+## 5. Performance & qualité
+- Visuels historiques extraits des données base64 et convertis en 28 WebP dédupliqués, poids total ~1,1 Mo. Dimensions réservées, images secondaires chargées à la demande, image principale prioritaire lorsqu'identifiée. Les scripts et styles sont séparés par route.
+- Pages de marque SSG, boutique SSR, pas de bibliothèque massive d'animation, respect de prefers-reduced-motion, design responsive. Objectifs après déploiement : p75 LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 (objectifs, non mesures).
+- L'admin est isolé dans son groupe de routes et ses dépendances ne sont pas incluses dans les pages publiques. Adaptation des images additionnelle (srcset / CDN), audit CSS et refactorisation en composants à poursuivre après la recette.
+
+## 6. Sécurité, confidentialité et exploitation
+- Accès privé des commandes/leads ; aucun accès public au détail client, même avec une référence. Les endpoints publics n'acceptent que les données attendues, refusent les créations sans consentement, limitent la taille et vérifient l'origine. Limiteur mémoire de développement ; prévoir rate limiting partagé et protection anti-spam au déploiement.
+- Aucun envoi WhatsApp automatique. Le lien admin ne transmet pas l'adresse ou les données de commande dans le texte prérempli. Aucune carte bancaire et aucune donnée client conservée dans le panier.
+- Activer les parcours de collecte seulement après validation des mentions, destinataires, durées, formalités CNDP et hébergement. Procédure de restauration DB, gestion des droits, rétention des commandes/leads à mettre en place. Pour l'accès aux données par l'équipe, utiliser des comptes nominatifs et revoir les rôles si plusieurs opérateurs.
+- Déploiement recommandé : serveur Node avec PostgreSQL managé, stockage média persistant, HTTPS et proxy. Migration et sauvegarde validées en staging avant production.
+
+## 7. Priorités de mise en service
+1. Démarrer le projet et créer le compte admin.
+2. Configurer vrais produits, SKU, visuels, prix, disponibilité, règles de livraison et paiement.
+3. Compléter et valider les mentions légales et les formulaires.
+4. Recette intégrale navigateur et PostgreSQL (créations, statuts, doublons, permissions, pages et erreurs).
+5. Domaine, déploiement staging, mesure de performance puis production, sitemap et Search Console.
+6. Migration progressive de l'éditorial en blocs réellement administrables; contenu des futures routes uniquement lorsque prêt.
+
+L'archive contient le code source, les dépendances verrouillées, le registre SEO et les instructions d'installation. Aucun déploiement ni communication externe n'a été effectué.

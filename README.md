@@ -1,0 +1,69 @@
+# Déco Bougies — intégration V4 / V1 technique
+
+Projet Next.js 15.4.11 + Payload CMS 3.95.0, App Router et TypeScript. Les maquettes V4 validées ont été réunies en routes HTML initiales, avec leurs interactions, styles et monogramme. Les nouveaux écrans boutique/panier/checkout s'appuient sur les produits du CMS. Aucun tarif, stock, produit vendable de démonstration, numéro de téléphone de marque, domaine officiel ni client réel n'est livré.
+
+## Lancer localement (parcours rapide)
+
+Node.js >= 22.13 ; npm. Le package-lock est fourni. Depuis le dossier extrait :
+
+```bash
+npm ci
+npm run setup:local
+npm run seed:local
+npm run dev
+```
+
+Le setup crée un fichier .env avec secret aléatoire, une base SQLite dédiée (`deco-demo.db`), indexation désactivée et soumissions activées pour le test. Si un .env existe déjà, il n'est jamais écrasé. Le seed ajoute quatre références de démonstration avec prix fictifs et visuels de référence. Il refuse de fonctionner sur PostgreSQL, hors développement local ou si le site est indexable. Il est idempotent par SKU.
+
+**Utilisez exclusivement http://localhost:3000** ; l'origine est vérifiée au checkout. Ne pas exposer le test sur Internet. Aucun compte admin présaisi : ouvrez http://localhost:3000/admin et créez votre premier administrateur.
+
+### Tester toutes les pages et le commerce
+
+- http://localhost:3000 : accueil V4 ; menus et parcours.
+- http://localhost:3000/plan-du-site : index des pages intégrées.
+- http://localhost:3000/boutique : quatre références de test immédiatement disponibles.
+- http://localhost:3000/panier : modification/suppression des quantités.
+- http://localhost:3000/checkout : saisir uniquement des informations fictives ; consentir puis soumettre. La confirmation affiche une référence de commande.
+- http://localhost:3000/admin : Commerce → Commandes. Ouvrir la commande, consulter la référence, les lignes et le sous-total. Le bouton WhatsApp prépare un message sans l'envoyer ; **ne pas contacter un numéro réel pendant la recette**. Modifier le statut (Nouvelle → Contactée → Confirmée → En préparation → Expédiée → Livrée) et enregistrer chaque étape. Les lignes et prix d'origine restent figés.
+- http://localhost:3000/demander-un-devis : tester une demande professionnelle fictive ; dans /admin → Commerce → Demandes B2B / contact, retrouver le lead distinct.
+- http://localhost:3000/une-page-inexistante : vérifier la page 404 V4.
+- http://localhost:3000/robots.txt et /sitemap.xml : observer les règles de staging. Le sitemap ne contient aucune URL indexable tant que SITE_INDEXABLE=false.
+
+### Partir d'un catalogue vide
+
+À la place de setup:local et seed:local, copier .env.example vers .env, générer un secret avec `openssl rand -hex 32`, le renseigner puis lancer npm run dev. Les soumissions sont désactivées par défaut dans ce modèle. Les produits, utilisateurs et commandes sont créés depuis l'administration.
+
+## Scripts
+- `npm test` : cinq tests unitaires métier.
+- `npm run typecheck` : contrôle TypeScript.
+- `npm run build` : compilation et génération statique. Pour construire en local sur SQLite, ajouter ALLOW_LOCAL_SQLITE=true à .env ; en production utiliser PostgreSQL.
+- `npm run generate:types` et `npm run generate:importmap` : regénération après modification du CMS.
+- `npm run test:integration` : test sur une base SQLite jetable **dont le nom contient integration-test**. Exemple (les variables de test ne doivent pas servir en production) :
+```bash
+DATABASE_URL=file:./integration-test.db DB_DRIVER=sqlite \
+PAYLOAD_SECRET="$(openssl rand -hex 32)" SITE_URL=http://localhost:3000 \
+ENABLE_ORDERS=true ENABLE_LEADS=true NODE_ENV=development \
+npm run test:integration
+```
+
+## Organisation
+- src/content/pages.json : contenu éditorial des 28 maquettes, y compris la 404 ; aucun HTML public n'est chargé depuis une source externe.
+- src/content/registry.json : registre de routes V2, futures routes conservées mais non publiées.
+- public/pages : CSS/JS par page, plus les composants communs et le parcours commerce.
+- public/media : visuels WebP dédupliqués.
+- src/app/(site) : pages éditoriales SSG, pages B2C dynamiques et panier/checkout.
+- src/app/(payload) : administration et API native de Payload.
+- src/app/api/store : API publique filtrée (produits, commandes, leads).
+- src/payload.config.ts : Users, Products, Media, Orders, Leads.
+- src/lib/domain.mjs : validation, normalisation téléphonique, calcul prix, transitions.
+- src/components : composants commerce, coquille, page éditoriale et champ WhatsApp.
+
+## Avant production
+- Renseigner vrais produits, tarifs et informations de livraison/paiement. Valider le statut des références, droits visuels et contenus ; la fiche pilier concept reste noindex.
+- Valider coordonnées, mentions légales, politique de confidentialité, consentement et formalités CNDP applicables. Les mentions actuelles sont des brouillons et bloquent la mise en service ; LEGAL_READY ne doit être activé qu'après contrôle.
+- Déployer avec DB_DRIVER=postgres, DATABASE_URL, PAYLOAD_SECRET fort, SITE_URL=https://domaine-final. Générer/revoir les migrations PostgreSQL puis appliquer sur staging et production. Aucun schéma PostgreSQL n'a été testé sur un serveur réel dans cette livraison.
+- Prévoir stockage médias durable (volume sauvegardé ou adapter S3), sauvegardes DB et restauration, TLS, secrets hébergeur et limitation de débit distribuée au proxy. Le limiteur mémoire du code est un garde de développement, pas un dispositif distribué.
+- Activer ENABLE_ORDERS / ENABLE_LEADS puis SITE_INDEXABLE=true uniquement après validation. Rebuild des pages statiques après modification de configuration.
+- Installer un vrai adaptateur email pour récupération de compte si souhaitée ; aucun email de commande ni message WhatsApp automatique n'est prévu.
+- Faire une recette navigateur mobile/desktop, devis, commande, rechargement, 404, accessibilité, Lighthouse et Search Console. La mesure de Core Web Vitals doit se faire sur le déploiement final.
+- À terme refactoriser les fragments HTML historiques en composants React métier et blocs Payload éditables ; ils sont conservés à cette étape afin de ne pas réinventer la DA V4. Les produits, leads, commandes et médias sont déjà administrables. Pages éditoriales et contenus sont versionnés en code, pas encore éditables dans Payload.

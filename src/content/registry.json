@@ -1,0 +1,960 @@
+{
+  "project": "Déco Bougies",
+  "version": "2.0",
+  "language_strategy": "French root; future English /en; Arabic only if strategic and fully translated.",
+  "domain": null,
+  "publication_rules": {
+    "sitemap": "published canonical indexable 200 HTML URLs only; dynamic and conditional only after gate",
+    "trailing_slash": "without except root",
+    "noindex": "allow crawl for noindex pages; exclude sitemap",
+    "internal_links": "conditional targets rendered only when published",
+    "metadata": "draft metadata to review against page final content; no keyword volume claims",
+    "private_label": "not promised before confirmed capability"
+  },
+  "routes": [
+    {
+      "path": "/",
+      "group": "Marque",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Commercial / fabricant",
+      "primary_keyword": "fabricant de bougies artisanales Maroc",
+      "h1": "Fabricant de bougies artisanales à Marrakech",
+      "meta_title": "Fabricant de bougies artisanales au Maroc | Déco Bougies",
+      "meta_description": "Découvrez Déco Bougies, maison de création artisanale à Marrakech : bougies décoratives, photophores et projets personnalisés pour les professionnels.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/professionnels",
+        "/sur-mesure",
+        "/produits",
+        "/collections",
+        "/catalogue-professionnel",
+        "/savoir-faire"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "Organization, WebSite"
+    },
+    {
+      "path": "/produits",
+      "group": "Produits",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Commercial / gamme",
+      "primary_keyword": "bougies et photophores Maroc",
+      "h1": "Bougies et objets de lumière",
+      "meta_title": "Bougies et photophores au Maroc | Déco Bougies",
+      "meta_description": "Explorez les familles de bougies décoratives, contenants, bougies flottantes et photophores. Découvrez les possibilités pour votre projet professionnel.",
+      "primary_cta": "Découvrir les produits",
+      "internal_links": [
+        "/produits/bougies-decoratives",
+        "/produits/bougies-en-contenant",
+        "/produits/bougies-flottantes",
+        "/produits/photophores-lanternes",
+        "/collections",
+        "/professionnels",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/produits/bougies-decoratives",
+      "group": "Produits",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Commercial / produit",
+      "primary_keyword": "bougies décoratives Maroc",
+      "h1": "Bougies décoratives et piliers",
+      "meta_title": "Bougies décoratives et piliers au Maroc | Déco Bougies",
+      "meta_description": "Des bougies décoratives aux formes épurées pour vos tables et espaces d’accueil. Explorez les inspirations et demandez une proposition adaptée.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/produits",
+        "/collections/essentiels",
+        "/professionnels/hotels-riads",
+        "/professionnels/restaurants",
+        "/professionnels/evenements",
+        "/sur-mesure"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/produits/bougies-en-contenant",
+      "group": "Produits",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Commercial / produit",
+      "primary_keyword": "bougies en contenant Maroc",
+      "h1": "Bougies en contenant",
+      "meta_title": "Bougies en contenants décoratifs | Déco Bougies",
+      "meta_description": "Découvrez les bougies en contenants et les univers de matières, pour des atmosphères contemporaines. Étudions votre projet sur devis.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/produits",
+        "/collections/matieres",
+        "/professionnels/hotels-riads",
+        "/professionnels/spas",
+        "/sur-mesure"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/produits/bougies-flottantes",
+      "group": "Produits",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Commercial / produit",
+      "primary_keyword": "bougies flottantes Maroc",
+      "h1": "Bougies flottantes pour compositions",
+      "meta_title": "Bougies flottantes au Maroc | Déco Bougies",
+      "meta_description": "Imaginez des compositions d’eau et de lumière adaptées à vos réceptions et tables. Présentez-nous vos besoins pour étudier votre projet.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/produits",
+        "/professionnels/evenements",
+        "/professionnels/restaurants",
+        "/sur-mesure"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/produits/photophores-lanternes",
+      "group": "Produits",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Commercial / produit",
+      "primary_keyword": "photophores artisanaux Maroc",
+      "h1": "Photophores, lanternes et supports décoratifs",
+      "meta_title": "Photophores artisanaux et lanternes | Déco Bougies",
+      "meta_description": "Découvrez des objets de lumière inspirés des matières et de la géométrie marocaine, pour l’hospitalité, les événements et la décoration.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/produits",
+        "/collections/empreintes",
+        "/professionnels/hotels-riads",
+        "/professionnels/restaurants",
+        "/professionnels/evenements",
+        "/sur-mesure"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/professionnels",
+      "group": "B2B",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / fournisseur",
+      "primary_keyword": "fournisseur de bougies professionnelles Maroc",
+      "h1": "Bougies et créations pour les professionnels",
+      "meta_title": "Fournisseur de bougies professionnelles au Maroc | Déco Bougies",
+      "meta_description": "Hôtels, riads, restaurants, spas, événements et revendeurs : retrouvez nos solutions de lumière, le catalogue et les créations sur mesure.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/professionnels/hotels-riads",
+        "/professionnels/restaurants",
+        "/professionnels/spas",
+        "/professionnels/evenements",
+        "/professionnels/entreprises",
+        "/professionnels/revendeurs",
+        "/catalogue-professionnel",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/professionnels/hotels-riads",
+      "group": "B2B",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / hôtellerie",
+      "primary_keyword": "bougies pour hôtels et riads Maroc",
+      "h1": "Bougies et photophores pour hôtels et riads",
+      "meta_title": "Bougies pour hôtels et riads au Maroc | Déco Bougies",
+      "meta_description": "Créez des atmosphères cohérentes dans vos espaces d’accueil, suites et réceptions avec nos familles de bougies et objets de lumière.",
+      "primary_cta": "Parler de votre établissement",
+      "internal_links": [
+        "/professionnels",
+        "/produits/bougies-decoratives",
+        "/produits/bougies-en-contenant",
+        "/produits/photophores-lanternes",
+        "/sur-mesure",
+        "/catalogue-professionnel",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/professionnels/restaurants",
+      "group": "B2B",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / restauration",
+      "primary_keyword": "bougies pour restaurants Maroc",
+      "h1": "Bougies décoratives pour restaurants",
+      "meta_title": "Bougies pour restaurants au Maroc | Déco Bougies",
+      "meta_description": "Découvrez des idées de bougies, photophores et compositions de table pensées pour le décor et le service de votre restaurant.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/professionnels",
+        "/produits/bougies-decoratives",
+        "/produits/bougies-flottantes",
+        "/produits/photophores-lanternes",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/professionnels/spas",
+      "group": "B2B",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / bien-être",
+      "primary_keyword": "bougies décoratives pour spas Maroc",
+      "h1": "Bougies et objets de lumière pour spas",
+      "meta_title": "Bougies pour spas au Maroc | Déco Bougies",
+      "meta_description": "Imaginez une ambiance chaleureuse pour les espaces de détente avec des bougies décoratives et objets de lumière adaptés à votre projet.",
+      "primary_cta": "Parler de votre spa",
+      "internal_links": [
+        "/professionnels",
+        "/produits/bougies-en-contenant",
+        "/produits/photophores-lanternes",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/professionnels/evenements",
+      "group": "B2B",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / événement",
+      "primary_keyword": "bougies pour événements Maroc",
+      "h1": "Bougies pour mariages et événements",
+      "meta_title": "Bougies pour mariages et événements au Maroc | Déco Bougies",
+      "meta_description": "Bougies flottantes, piliers et photophores : explorez les compositions adaptées à vos réceptions, mariages et événements professionnels.",
+      "primary_cta": "Présenter votre événement",
+      "internal_links": [
+        "/professionnels",
+        "/produits/bougies-flottantes",
+        "/produits/bougies-decoratives",
+        "/produits/photophores-lanternes",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/professionnels/entreprises",
+      "group": "B2B",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / entreprises",
+      "primary_keyword": "cadeaux d’affaires artisanaux Maroc",
+      "h1": "Créations et cadeaux d’affaires",
+      "meta_title": "Cadeaux d’affaires artisanaux au Maroc | Déco Bougies",
+      "meta_description": "Étudions une sélection ou une création personnalisée pour vos cadeaux d’affaires, événements et projets d’entreprise.",
+      "primary_cta": "Demander une proposition",
+      "internal_links": [
+        "/professionnels",
+        "/collections",
+        "/sur-mesure",
+        "/catalogue-professionnel",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/professionnels/revendeurs",
+      "group": "B2B",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / distribution",
+      "primary_keyword": "fournisseur bougies revendeurs Maroc",
+      "h1": "Collections pour revendeurs et concept stores",
+      "meta_title": "Fournisseur de bougies pour revendeurs | Déco Bougies",
+      "meta_description": "Découvrez les univers Déco Bougies et présentez vos besoins de sélection, quantité et personnalisation pour votre point de vente.",
+      "primary_cta": "Demander les conditions professionnelles",
+      "internal_links": [
+        "/professionnels",
+        "/produits",
+        "/collections",
+        "/catalogue-professionnel",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/sur-mesure",
+      "group": "Services",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / personnalisation",
+      "primary_keyword": "bougies personnalisées Maroc",
+      "h1": "Créations de bougies sur mesure",
+      "meta_title": "Bougies personnalisées et sur mesure au Maroc | Déco Bougies",
+      "meta_description": "Présentez votre projet de création artisanale : formes, couleurs, compositions et présentation sont étudiées selon la faisabilité.",
+      "primary_cta": "Démarrer mon projet",
+      "internal_links": [
+        "/professionnels",
+        "/produits",
+        "/collections",
+        "/professionnels/hotels-riads",
+        "/professionnels/evenements",
+        "/professionnels/entreprises",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/collections",
+      "group": "Collections",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Commercial / inspiration",
+      "primary_keyword": "collections de bougies artisanales",
+      "h1": "Collections Déco Bougies",
+      "meta_title": "Collections de bougies artisanales | Déco Bougies",
+      "meta_description": "Découvrez trois univers créatifs : Essentiels, Matières et Empreintes. Des inspirations pour les intérieurs et les projets professionnels.",
+      "primary_cta": "Explorer les collections",
+      "internal_links": [
+        "/collections/essentiels",
+        "/collections/matieres",
+        "/collections/empreintes",
+        "/produits",
+        "/professionnels"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/collections/essentiels",
+      "group": "Collections",
+      "phase": "P0 conditionnel",
+      "indexability": "index,follow",
+      "intent": "Inspiration / commercial",
+      "primary_keyword": "bougies intemporelles minimalistes",
+      "h1": "Collection Essentiels",
+      "meta_title": "Collection Essentiels | Déco Bougies",
+      "meta_description": "Formes épurées, volumes sobres et tons naturels : découvrez l’univers Essentiels et les familles de produits correspondantes.",
+      "primary_cta": "Explorer les produits",
+      "internal_links": [
+        "/collections",
+        "/produits/bougies-decoratives",
+        "/produits/bougies-en-contenant",
+        "/professionnels/hotels-riads",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Publier si narration propre et sélection réelle suffisamment distinctes du hub.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/collections/matieres",
+      "group": "Collections",
+      "phase": "P0 conditionnel",
+      "indexability": "index,follow",
+      "intent": "Inspiration / commercial",
+      "primary_keyword": "bougies et objets de lumière matières naturelles",
+      "h1": "Collection Matières",
+      "meta_title": "Collection Matières | Déco Bougies",
+      "meta_description": "Textures, contenants et matières inspirent cet univers de lumière. Découvrez les créations de la collection et leurs usages.",
+      "primary_cta": "Explorer les produits",
+      "internal_links": [
+        "/collections",
+        "/produits/bougies-en-contenant",
+        "/produits/photophores-lanternes",
+        "/professionnels/spas",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Publier si références et matières réelles confirmées, contenu distinct.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/collections/empreintes",
+      "group": "Collections",
+      "phase": "P0 conditionnel",
+      "indexability": "index,follow",
+      "intent": "Inspiration / commercial",
+      "primary_keyword": "photophores inspiration marocaine",
+      "h1": "Collection Empreintes",
+      "meta_title": "Collection Empreintes | Déco Bougies",
+      "meta_description": "Un univers de motifs et d’inspirations artisanales marocaines réinterprétés avec une esthétique contemporaine.",
+      "primary_cta": "Explorer les produits",
+      "internal_links": [
+        "/collections",
+        "/produits/photophores-lanternes",
+        "/professionnels/evenements",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Publier si sélection et contenu original distincts.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/savoir-faire",
+      "group": "Marque",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Information / preuve",
+      "primary_keyword": "atelier de bougies Marrakech",
+      "h1": "Un savoir-faire artisanal à Marrakech",
+      "meta_title": "Notre savoir-faire artisanal à Marrakech | Déco Bougies",
+      "meta_description": "Découvrez l’histoire de Déco Bougies, son ancrage à Marrakech et sa démarche de création pour les lieux et les moments qui comptent.",
+      "primary_cta": "Découvrir le sur-mesure",
+      "internal_links": [
+        "/sur-mesure",
+        "/collections",
+        "/professionnels",
+        "/contact"
+      ],
+      "publication_gate": "Texte original, photos autorisées ou archives identifiées, offre confirmée, liens et CTA fonctionnels.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/catalogue-professionnel",
+      "group": "Conversion",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Commercial / documentation",
+      "primary_keyword": "catalogue bougies professionnelles Maroc",
+      "h1": "Catalogue professionnel Déco Bougies",
+      "meta_title": "Catalogue professionnel de bougies | Déco Bougies",
+      "meta_description": "Parcourez nos familles, univers et solutions B2B. Découvrez la présentation professionnelle et demandez un devis pour votre projet.",
+      "primary_cta": "Consulter le catalogue",
+      "internal_links": [
+        "/produits",
+        "/professionnels",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Landing HTML utile ; PDF seulement après validation des droits et des références.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/contact",
+      "group": "Marque",
+      "phase": "P0 — lancement",
+      "indexability": "index,follow",
+      "intent": "Navigation / contact",
+      "primary_keyword": "contact Déco Bougies Marrakech",
+      "h1": "Contactez Déco Bougies",
+      "meta_title": "Contact et devis à Marrakech | Déco Bougies",
+      "meta_description": "Contactez Déco Bougies pour découvrir les créations, présenter un projet professionnel ou demander une proposition sur mesure.",
+      "primary_cta": "Contacter / demander un devis",
+      "internal_links": [
+        "/demander-un-devis",
+        "/professionnels",
+        "/sur-mesure"
+      ],
+      "publication_gate": "Coordonnées vérifiées ; pas de numéro ni d’adresse inventés.",
+      "schema": "BreadcrumbList, ContactPage"
+    },
+    {
+      "path": "/demander-un-devis",
+      "group": "Conversion",
+      "phase": "P0 — lancement",
+      "indexability": "noindex,follow",
+      "intent": "Conversion",
+      "primary_keyword": "—",
+      "h1": "Demander un devis",
+      "meta_title": "Demander un devis | Déco Bougies",
+      "meta_description": "Présentez votre besoin, votre établissement, les quantités estimées et vos options de personnalisation.",
+      "primary_cta": "Envoyer ma demande",
+      "internal_links": [
+        "/professionnels",
+        "/catalogue-professionnel",
+        "/sur-mesure"
+      ],
+      "publication_gate": "Formulaire fonctionnel, traitement, consentement et confidentialité, notification interne.",
+      "schema": "WebPage"
+    },
+    {
+      "path": "/merci",
+      "group": "Conversion",
+      "phase": "P0 — lancement",
+      "indexability": "noindex,follow",
+      "intent": "Confirmation",
+      "primary_keyword": "—",
+      "h1": "Merci pour votre demande",
+      "meta_title": "Merci | Déco Bougies",
+      "meta_description": "Confirmation après réception de votre demande.",
+      "primary_cta": "Retour aux collections",
+      "internal_links": [
+        "/collections",
+        "/produits"
+      ],
+      "publication_gate": "Ne rendre accessible qu’après succès de la soumission.",
+      "schema": "WebPage"
+    },
+    {
+      "path": "/mentions-legales",
+      "group": "Légal",
+      "phase": "P0 — lancement",
+      "indexability": "noindex,follow",
+      "intent": "Information légale",
+      "primary_keyword": "—",
+      "h1": "Mentions légales",
+      "meta_title": "Mentions légales | Déco Bougies",
+      "meta_description": "Informations légales de Déco Bougies.",
+      "primary_cta": "Contact",
+      "internal_links": [
+        "/contact"
+      ],
+      "publication_gate": "Mentions authentiques à compléter avant publication.",
+      "schema": "WebPage"
+    },
+    {
+      "path": "/politique-confidentialite",
+      "group": "Légal",
+      "phase": "P0 — lancement",
+      "indexability": "noindex,follow",
+      "intent": "Information légale",
+      "primary_keyword": "—",
+      "h1": "Politique de confidentialité",
+      "meta_title": "Politique de confidentialité | Déco Bougies",
+      "meta_description": "Informations sur le traitement des données et les droits des utilisateurs.",
+      "primary_cta": "Contact",
+      "internal_links": [
+        "/contact"
+      ],
+      "publication_gate": "Valider les obligations applicables et les outils de mesure.",
+      "schema": "WebPage"
+    },
+    {
+      "path": "/inspirations",
+      "group": "Éditorial",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information / inspiration",
+      "primary_keyword": "conseils bougies décoration professionnelle",
+      "h1": "Inspirations et conseils",
+      "meta_title": "Inspirations, lumière et décoration | Déco Bougies",
+      "meta_description": "Conseils, guides et inspirations pour choisir les créations de lumière adaptées aux établissements, événements et intérieurs.",
+      "primary_cta": "Découvrir les conseils",
+      "internal_links": [
+        "/professionnels",
+        "/produits",
+        "/collections"
+      ],
+      "publication_gate": "Publier seulement avec au moins 3 articles substantiels ; ne pas indexer un hub vide.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/choisir-fournisseur-bougies-professionnel-maroc",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "fournisseur bougies professionnel Maroc",
+      "h1": "Comment choisir son fournisseur de bougies professionnelles au Maroc ?",
+      "meta_title": "Comment choisir son fournisseur de bougies professionnelles au Maroc ? | Déco Bougies",
+      "meta_description": "Critères de sélection, usage, personnalisation, quantités, devis. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/professionnels",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/bougies-hotels-riads-ambiance",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "bougies hôtels riads ambiance",
+      "h1": "Créer une atmosphère lumineuse dans un hôtel ou un riad",
+      "meta_title": "Créer une atmosphère lumineuse dans un hôtel ou un riad | Déco Bougies",
+      "meta_description": "Ambiances selon zones ; privilégier sécurité et cohérence. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/professionnels/hotels-riads",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/photophores-decorer-restaurant",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "photophores restaurant",
+      "h1": "Comment choisir des photophores pour un restaurant ?",
+      "meta_title": "Comment choisir des photophores pour un restaurant ? | Déco Bougies",
+      "meta_description": "Choix d’emplacement, style, entretien et contraintes du service. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/professionnels/restaurants",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/bougies-mariage-maroc",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "bougies mariage Maroc",
+      "h1": "Bougies de mariage au Maroc : idées de compositions",
+      "meta_title": "Bougies de mariage au Maroc : idées de compositions | Déco Bougies",
+      "meta_description": "Tables et réceptions, composition, brief, contraintes du lieu. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/professionnels/evenements",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/bougies-personnalisees-brief",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "bougies personnalisées brief",
+      "h1": "Préparer un brief de bougies personnalisées",
+      "meta_title": "Préparer un brief de bougies personnalisées | Déco Bougies",
+      "meta_description": "Guide concret : destination, ambiance, forme, quantité, échéance. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/sur-mesure",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/bougies-flottantes-compositions",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "bougies flottantes décoration",
+      "h1": "Bougies flottantes : créer une composition de réception",
+      "meta_title": "Bougies flottantes : créer une composition de réception | Déco Bougies",
+      "meta_description": "Idées de mise en scène sans inventer de données de combustion. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/produits/bougies-flottantes",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/cadeaux-affaires-artisanaux",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "cadeaux affaires artisanaux Maroc",
+      "h1": "Idées de cadeaux d’affaires artisanaux au Maroc",
+      "meta_title": "Idées de cadeaux d’affaires artisanaux au Maroc | Déco Bougies",
+      "meta_description": "Destinataires, occasions, présentation, personnalisation. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/professionnels/entreprises",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/photophores-artisanat-marocain",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "photophore artisanat marocain",
+      "h1": "Le photophore : une rencontre entre lumière et artisanat marocain",
+      "meta_title": "Le photophore : une rencontre entre lumière et artisanat marocain | Déco Bougies",
+      "meta_description": "Formes, motifs et archives réelles. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/produits/photophores-lanternes",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/bougies-espaces-spa",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "bougies décoration spa",
+      "h1": "Lumière décorative dans les spas : créer une ambiance",
+      "meta_title": "Lumière décorative dans les spas : créer une ambiance | Déco Bougies",
+      "meta_description": "Conseils d’ambiance ; respecter les contraintes de l’établissement. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/professionnels/spas",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/collections-pour-concept-store",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "bougies revendeurs concept store",
+      "h1": "Construire une sélection de bougies pour son concept store",
+      "meta_title": "Construire une sélection de bougies pour son concept store | Déco Bougies",
+      "meta_description": "Assortiment, identité, références, conditions à demander. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/professionnels/revendeurs",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/entretien-photophores",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "entretien photophore",
+      "h1": "Entretenir et présenter ses photophores",
+      "meta_title": "Entretenir et présenter ses photophores | Déco Bougies",
+      "meta_description": "Conseils généraux conditionnés à la matière et aux instructions du fabricant. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/produits/photophores-lanternes",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/inspirations/choisir-bougie-decorative",
+      "group": "Article",
+      "phase": "P1 — croissance",
+      "indexability": "index,follow",
+      "intent": "Information → B2B",
+      "primary_keyword": "choisir bougie décorative",
+      "h1": "Comment choisir une bougie décorative pour un espace professionnel ?",
+      "meta_title": "Comment choisir une bougie décorative pour un espace professionnel ? | Déco Bougies",
+      "meta_description": "Formes, emplacement et sélection en contexte professionnel. Découvrez les solutions Déco Bougies adaptées à votre projet.",
+      "primary_cta": "Découvrir les solutions",
+      "internal_links": [
+        "/inspirations",
+        "/produits/bougies-decoratives",
+        "/produits",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Article original, illustrations autorisées, auteur, date et vérification des affirmations.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/realisations",
+      "group": "Preuves",
+      "phase": "P2 — extension",
+      "indexability": "index,follow",
+      "intent": "Commercial / preuve",
+      "primary_keyword": "réalisations bougies professionnelles Maroc",
+      "h1": "Nos réalisations professionnelles",
+      "meta_title": "Réalisations professionnelles | Déco Bougies",
+      "meta_description": "Découvrez les projets Déco Bougies et les créations réalisées pour des espaces et événements.",
+      "primary_cta": "Présenter mon projet",
+      "internal_links": [
+        "/professionnels",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Minimum 2 cas réels documentés, consentement des clients, photos autorisées.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/realisations/[slug]",
+      "group": "Preuves",
+      "phase": "P2 — extension",
+      "indexability": "index,follow",
+      "intent": "Commercial / preuve",
+      "primary_keyword": "requête spécifique au projet",
+      "h1": "Titre du projet réel",
+      "meta_title": "Titre du projet | Déco Bougies",
+      "meta_description": "Contexte, besoin, réponse, visuels et éléments vérifiés.",
+      "primary_cta": "Présenter mon projet",
+      "internal_links": [
+        "/realisations",
+        "/professionnels",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Projet réel, autorisé ; un slug unique par cas.",
+      "schema": "Article, BreadcrumbList"
+    },
+    {
+      "path": "/produits/[famille]/[slug]",
+      "group": "Produit réel",
+      "phase": "P2 — extension",
+      "indexability": "index,follow",
+      "intent": "Commercial / produit",
+      "primary_keyword": "nom modèle réel + famille",
+      "h1": "Nom produit réel",
+      "meta_title": "Nom produit réel | Déco Bougies",
+      "meta_description": "Description unique du produit, usages et options confirmées.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/produits",
+        "/professionnels",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "SKU/référence, images réelles, données confirmées, page utile ; aucun faux prix, stock ou avis.",
+      "schema": "BreadcrumbList; Product si données suffisantes"
+    },
+    {
+      "path": "/produits/parfums-interieur",
+      "group": "Extension",
+      "phase": "P2 — extension",
+      "indexability": "index,follow",
+      "intent": "Commercial / produit",
+      "primary_keyword": "parfums intérieur artisanaux Maroc",
+      "h1": "Parfums et senteurs d’intérieur",
+      "meta_title": "Parfums d’intérieur | Déco Bougies",
+      "meta_description": "Découvrez la gamme de senteurs d’intérieur Déco Bougies.",
+      "primary_cta": "Demander un devis",
+      "internal_links": [
+        "/produits",
+        "/professionnels",
+        "/sur-mesure",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Gamme réellement disponible, caractéristiques et conformité vérifiées.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/sur-mesure/marque-blanche",
+      "group": "Extension",
+      "phase": "P2 — extension",
+      "indexability": "index,follow",
+      "intent": "Transactionnel / sous-traitance",
+      "primary_keyword": "fabricant bougies marque blanche Maroc",
+      "h1": "Fabrication en marque blanche",
+      "meta_title": "Bougies en marque blanche au Maroc | Déco Bougies",
+      "meta_description": "Étudions votre besoin de création sous votre identité de marque.",
+      "primary_cta": "Décrire mon projet",
+      "internal_links": [
+        "/sur-mesure",
+        "/professionnels",
+        "/professionnels/revendeurs",
+        "/demander-un-devis"
+      ],
+      "publication_gate": "Ne créer que si capacité private label, conditions et preuves validées.",
+      "schema": "BreadcrumbList"
+    },
+    {
+      "path": "/en",
+      "group": "International",
+      "phase": "P2 — extension",
+      "indexability": "index,follow",
+      "intent": "Commercial / anglais",
+      "primary_keyword": "Moroccan artisanal candle manufacturer",
+      "h1": "Artisanal candle maker in Marrakech",
+      "meta_title": "Artisanal Candle Maker in Morocco | Déco Bougies",
+      "meta_description": "Explore artisanal candles and decorative lighting for hospitality and professional projects.",
+      "primary_cta": "Request a quote",
+      "internal_links": [
+        "/"
+      ],
+      "publication_gate": "Traduire les pages priorisées réellement ; hreflang réciproque et URL anglaise propre.",
+      "schema": "Organization, WebSite"
+    },
+    {
+      "path": "/boutique",
+      "group": "B2C",
+      "phase": "P0 — lancement B2C",
+      "indexability": "index,follow (conditional)",
+      "publication_gate": "Produits actifs et tarifs réels + domaine/mentions validés",
+      "primary_cta": "Ajouter au panier"
+    },
+    {
+      "path": "/boutique/[slug]",
+      "group": "B2C",
+      "phase": "P0 — lancement B2C",
+      "indexability": "index,follow (conditional)",
+      "publication_gate": "Produit actif, description originale, prix valide, visuel autorisé",
+      "schema": "Product, Offer"
+    },
+    {
+      "path": "/panier",
+      "group": "B2C",
+      "indexability": "noindex,follow",
+      "primary_cta": "Passer au checkout"
+    },
+    {
+      "path": "/checkout",
+      "group": "B2C",
+      "indexability": "noindex,follow",
+      "primary_cta": "Envoyer ma commande"
+    },
+    {
+      "path": "/commande-recue",
+      "group": "B2C",
+      "indexability": "noindex,follow",
+      "publication_gate": "Référence après enregistrement réel"
+    },
+    {
+      "path": "/plan-du-site",
+      "group": "Utilitaire",
+      "indexability": "index,follow"
+    },
+    {
+      "path": "/404",
+      "group": "Utilitaire",
+      "indexability": "noindex",
+      "publication_gate": "Response HTTP 404, never listed in sitemap"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+(() => {
+ const d=document
+ const cartKey='deco-cart-v1'
+ function count(){try{const v=JSON.parse(localStorage.getItem(cartKey)||'[]');return v.reduce((sum,item)=>sum+(Number.isInteger(item.quantity)?item.quantity:0),0)}catch{return 0}}
+ d.querySelectorAll('[data-retail-count]').forEach(e=>e.textContent=String(count()))
+ const form=d.querySelector('form#brief,form#quote-form,form#contact-form,form#catalogue-form')
+ if(!form)return
+ const consent=d.createElement('label');consent.className='db-lead-consent'
+ const cb=d.createElement('input');cb.type='checkbox';cb.required=true;cb.id='db-consent'
+ const span=d.createElement('span');span.append('J’accepte le traitement de mes informations pour répondre à ma demande. ');const a=d.createElement('a');a.href='/politique-confidentialite';a.textContent='Politique de confidentialité';span.append(a);consent.append(cb,span)
+ const quoteStep=form.querySelector('[data-step="2"]')
+ ;(quoteStep||form).append(consent)
+ const result=d.createElement('p');result.className='db-lead-result';result.setAttribute('role','status');result.hidden=true;form.append(result)
+ let pending=false
+ form.addEventListener('submit',async e=>{
+   e.preventDefault();e.stopImmediatePropagation();if(pending)return
+   if(!form.checkValidity()){form.reportValidity();return}
+   const details={}
+   for(const field of form.querySelectorAll('input,select,textarea')){
+     if(field===cb||['button','submit','file'].includes(field.type)||((field.type==='checkbox'||field.type==='radio')&&!field.checked))continue
+     const k=field.id||field.name;if(!k||!/^[a-zA-Z0-9_-]{1,80}$/.test(k))continue
+     details[k]=details[k]?details[k]+', '+field.value:field.value
+   }
+   // Capture selected reference labels where the original design exposes pressed buttons.
+   const chosen=[...form.querySelectorAll('[data-add][aria-pressed="true"]')].map(x=>x.dataset.add)
+   if(chosen.length)details.references=chosen.join(', ')
+   const kind=form.id==='contact-form'?'contact':form.id==='catalogue-form'?'catalogue':'quote'
+   const name=details.person||details.name||details.nom||''
+   const body={kind,name,company:details.company||'',email:details.email||'',phone:details.phone||'',source:location.pathname,consent:cb.checked,details}
+   for(const k of ['person','name','nom','company','email','phone'])delete details[k]
+   result.hidden=false;result.textContent='Envoi en cours…';pending=true
+   const buttons=[...form.querySelectorAll('button[type="submit"]')];buttons.forEach(b=>b.disabled=true)
+   try{
+    const response=await fetch('/api/store/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    const out=await response.json();if(!response.ok)throw new Error(out.error||'Envoi impossible.')
+    form.reset();result.textContent='Votre demande a bien été reçue. Référence : '+out.reference
+    if(kind==='quote'){sessionStorage.setItem('deco-lead-receipt',out.reference);location.assign('/merci')}
+   }catch(err){result.textContent=err instanceof Error?err.message:'Envoi impossible.'}
+   finally{pending=false;buttons.forEach(b=>b.disabled=false)}
+ },true)
+})()
+if(location.pathname==='/merci'){
+ const reference=sessionStorage.getItem('deco-lead-receipt');
+ if(reference && /^PR-[0-9A-F]{16}$/.test(reference)){
+  const note=document.querySelector('.notice');if(note)note.textContent='Demande reçue. Votre référence : '+reference
+  const heading=document.querySelector('.status-grid p');if(heading)heading.textContent='Nous avons reçu les éléments de votre projet. Notre équipe reviendra vers vous via les coordonnées communiquées.'
+  sessionStorage.removeItem('deco-lead-receipt')
+ }else{
+  const note=document.querySelector('.notice');if(note)note.textContent='Aucune confirmation de réception pour cette visite. Si vous souhaitez nous présenter un projet, utilisez le formulaire de devis.'
+ }
+}
