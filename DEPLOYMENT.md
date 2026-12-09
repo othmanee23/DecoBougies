@@ -1,0 +1,77 @@
+# Déploiement — guide opératoire
+
+## État vérifié
+
+- L'application compile localement avec Next.js 16.5.1, Payload 3.95.0 et Node 22.23.5. La recette actuelle utilise uniquement SQLite.
+- Le dépôt déclare PostgreSQL via `@payloadcms/db-postgres`, mais aucune migration PostgreSQL, connexion Supabase, stockage objet, hôte Node, domaine ou Cloudflare n'a été vérifié.
+- Aucun environnement ne doit être traité comme prêt pour la production tant que ses prérequis de données, sécurité, contenu légal et infrastructure ne sont pas confirmés.
+
+## Architecture visée (à valider sur le compte réel)
+
+1. Exécuter Next.js + Payload sur un hôte Node persistant avec `sharp` et accès sortant PostgreSQL.
+2. Utiliser Supabase PostgreSQL comme base de Payload, sans ajouter Supabase Auth/CRUD parallèle. Payload reste responsable de l'authentification et des accès.
+3. Utiliser Cloudflare pour DNS/TLS/CDN devant l'hôte Node. Ne mettre en cache que les assets publics immuables; garder `/admin`, `/api`, les sessions et les pages de commande privées.
+4. Choisir un stockage média persistant compatible avec l'adaptateur Payload après essai sur le même hôte et restauration vérifiée. Le stockage `media-uploads` actuel est local et n'est pas un stockage durable multi-instance.
+
+Le choix entre connexion Supabase directe et pooler dépend de la topologie : la documentation Supabase recommande le direct pour un serveur long-vivant lorsque le réseau le permet, le pooler session comme alternative IPv4, et le pooler transaction pour des contextes serverless/edge à connexions brèves. Les migrations doivent pouvoir se connecter en direct; les limites des prepared statements en mode transaction doivent être vérifiées avec l'adaptateur Drizzle utilisé. Utiliser TLS et vérifier le certificat lorsque l'hôte/adaptateur le permet. Voir [connexion PostgreSQL Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres) et [migrations Payload](https://payloadcms.com/docs/database/migrations).
+
+Cloudflare ne doit pas être choisi comme runtime Payload par simple analogie avec un site Next statique. L'adaptateur Next/OpenNext demande des réglages Workers spécifiques, et la documentation Cloudflare recommande vinext pour les nouveaux projets Workers. Il faut confirmer Payload, PostgreSQL, les traitements `sharp`, les migrations et l'admin sur la version concrète avant d'envisager ce runtime. En attendant, un hôte Node derrière Cloudflare est l'option de travail. Voir [Cloudflare Next.js sur Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) et [OpenNext sur Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/).
+
+## Environnements et secrets
+
+- **Local** : SQLite, `.env` ignoré, contenu fictif uniquement. `npm run setup:local`, puis éventuellement `npm run seed:local`.
+- **Staging** : base Supabase distincte, secret Payload distinct, média isolé, domaine HTTPS confirmé, `SITE_INDEXABLE=false`, `LEGAL_READY=false`. Ne jamais copier des commandes ou leads réels en staging.
+- **Production** : projet et domaine explicitement confirmés; `PAYLOAD_SECRET`, `DATABASE_URL`, `SITE_URL` et éventuels identifiants médias fournis uniquement par le gestionnaire de secrets de l'hôte.
+- Ne jamais préfixer de secret avec `NEXT_PUBLIC_`, le consigner dans un log ou l'ajouter à Git. Le compte service Supabase n'est pas nécessaire à cette intégration Payload directe.
+
+`DATABASE_URL` reste côté serveur. Pour un pooler en mode transaction, vérifier le paramétrage Drizzle/`pg` contre la documentation Supabase et exécuter les tests de connexion réels avant de le retenir. Les projets Supabase séparent la base Postgres et les API Data/Storage; ne pas traiter les clés API comme des identifiants PostgreSQL.
+
+## Migrations PostgreSQL
+
+Le schéma Payload actuel n'a pas de migration versionnée et n'a jamais été appliqué sur PostgreSQL. **Ne pas démarrer le staging avec un schéma implicite, ne pas lancer `migrate:fresh`, `migrate:refresh` ou `migrate:reset` sur des données utiles.**
+
+Après attribution d'un projet staging jetable et du mode de connexion adapté :
+
+1. Vérifier `DB_DRIVER=postgres`, `DATABASE_URL` TLS valide et `PAYLOAD_SECRET` dans un terminal protégé. Ne pas afficher la chaîne de connexion.
+2. Comparer `src/payload.config.ts` avec l'état attendu, puis créer la migration via `npm run payload -- migrate:create`.
+3. Lire le SQL/TypeScript généré et son `down`; faire examiner toute suppression, réécriture de données ou opération non réversible.
+4. Appliquer sur une base staging vide puis une seconde base de test contenant les données synthétiques utiles. Exécuter `npm run payload -- migrate:status`, les tests d'intégration et les parcours navigateur avec le bon adaptateur.
+5. Documenter une sauvegarde récupérable et une restauration testée avant toute migration de base avec des données conservées.
+6. Exécuter en CI/déploiement uniquement après validation de la migration sur staging. Le déploiement est refusé si migration, tests ou build échouent.
+
+Le mode push automatique convient au bac à sable local, pas à la synchronisation silencieuse d'un environnement relationnel partagé. Payload documente la création et l'exécution des migrations et souligne qu'elles sont nécessaires pour faire évoluer le schéma Postgres. Cette procédure n'a pas encore été exercée sur une vraie base Supabase.
+
+## Build et démarrage
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run test:integration
+npm run test:e2e
+npm run build
+npm run start
+```
+
+Le script `build` choisit `next build --webpack`, car c'est la voie de compilation Next 16 vérifiée pour ce projet. Dans un environnement PostgreSQL, omettre `ALLOW_LOCAL_SQLITE=true`; le garde de production bloque SQLite. La CI actuelle vérifie uniquement SQLite local et ne se connecte pas à un vrai staging.
+
+## Exploitation, cache et récupération
+
+- Servir TLS et définir un hôte canonique confirmé avant d'ouvrir les parcours de demande.
+- Garder `/admin`, `/api`, la confirmation, les cookies d'authentification et toutes réponses client/authentifiées en `private, no-store`. Le cache CDN doit viser les seuls médias/assets publics validés.
+- Surveiller les erreurs HTTP, exceptions Node/Payload, disponibilité PostgreSQL, espace de stockage, erreurs d'upload et échecs de migration sans journaliser les données client ni les secrets.
+- Activer une limitation de débit partagée au reverse proxy/service choisi; le limiteur mémoire du processus actuel ne protège pas plusieurs instances.
+- Définir fréquence/rétention des sauvegardes, destinataire des alertes, responsable et objectif de restauration avant lancement. Tester périodiquement la restauration dans une base isolée.
+- Rollback applicatif : redéployer le build précédent uniquement si le schéma reste compatible. Rollback DB : utiliser le `down` vérifié seulement après sauvegarde et approbation de la personne responsable; sinon restaurer la sauvegarde sur une nouvelle base et basculer après recette.
+
+## Indexation et mise en service
+
+Garder `SITE_INDEXABLE=false` et `LEGAL_READY=false` sur local/staging. N'activer l'indexation qu'après confirmation du domaine canonique, du contenu réellement publié, des coordonnées/business facts et du contrôle juridique/confidentialité. Les produits, prix, disponibilité, frais, paiement, mentions et identité d'entreprise doivent provenir du propriétaire; ce guide n'en invente aucun.
+
+## Prérequis ouverts
+
+- Projet Supabase staging autorisé, mode de connexion et URL secrète; migration générée et revue; test PostgreSQL complet.
+- Hôte Node, stockage média durable et environnement de sauvegarde/restauration.
+- Domaine final, compte Cloudflare, règles TLS/DNS/cache et preuve qu'un push/merge ne déclenche pas de publication non voulue.
+- Données catalogue réelles, modalités de livraison/paiement, textes légaux/privacy et validation CNDP applicable.
+- Identifiants GitHub valides pour publier le workflow CI/PR; le push est actuellement bloqué et décrit dans `TASKS.md`.

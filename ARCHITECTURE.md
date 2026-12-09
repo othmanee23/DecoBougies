@@ -2,7 +2,7 @@
 Version technique 1 · Décembre 2026
 
 ## 1. Choix d'architecture
-Next.js App Router + TypeScript (front public, génération statique, routes serveur) ; Payload CMS intégré (administration, produit/média, commandes, leads) ; SQLite en développement, PostgreSQL en production. Même déploiement logique, séparation stricte UI public, admin et traitement serveur. Le checkout ne collecte pas de carte bancaire. WhatsApp est un canal de traitement humain après enregistrement de la commande, jamais un substitut à la base.
+Next.js 16 App Router + TypeScript (front public, génération statique, routes serveur) ; Payload CMS 3.95 intégré (administration, produit/média, commandes, leads) ; SQLite en développement, PostgreSQL en production. Le runtime Node doit respecter les engines déclarés par Payload : 22.23.5+, 24.22.3+ ou 26.13.1+. Même déploiement logique, séparation stricte UI public, admin et traitement serveur. Le checkout ne collecte pas de carte bancaire. WhatsApp est un canal de traitement humain après enregistrement de la commande, jamais un substitut à la base.
 
 ## 2. Parcours et règles
 - B2C : /boutique → /boutique/[slug] → /panier → /checkout → /commande-recue.
@@ -39,6 +39,7 @@ Les pages historiques sont intégrées en contenu versionné et statique. Le CMS
 - Aucun envoi WhatsApp automatique. Le lien admin ne transmet pas l'adresse ou les données de commande dans le texte prérempli. Aucune carte bancaire et aucune donnée client conservée dans le panier.
 - Activer les parcours de collecte seulement après validation des mentions, destinataires, durées, formalités CNDP et hébergement. Procédure de restauration DB, gestion des droits, rétention des commandes/leads à mettre en place. Pour l'accès aux données par l'équipe, utiliser des comptes nominatifs et revoir les rôles si plusieurs opérateurs.
 - Déploiement recommandé : serveur Node avec PostgreSQL managé, stockage média persistant, HTTPS et proxy. Migration et sauvegarde validées en staging avant production.
+- Guide opératoire et état réellement vérifié : [DEPLOYMENT.md](DEPLOYMENT.md). L'architecture cible n'est pas une preuve de mise en service; aucune connexion PostgreSQL/Supabase n'est configurée ni testée dans cette livraison.
 
 ## 7. Priorités de mise en service
 1. Démarrer le projet et créer le compte admin.

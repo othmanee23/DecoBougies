@@ -1,58 +1,70 @@
-# Déco Bougies — execution checklist
+# Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-09
+Branch: `feat/close-project-readiness-gaps`
+Baseline: `main` at `092e1d2` (initial project import); feature changes committed locally as `efa0ad4`.
 
-## Repository and execution state
+## Current state
 
-- Local source imported from `Deco_Bougies_Projet_Complet_V1_avec_AGENTS.zip` at the repository root.
-- Intended GitHub origin: **BLOCKED** — this checkout has no `origin`; the only repository exposed by the authenticated GitHub connector is `0Omaaar/DSIProject`, which is not identified as Déco Bougies and has a `main` branch. Do not push or create a remote until the owner identifies the intended repo.
-- Local Git baseline/feature branch: **BLOCKED** — the workspace `.git` directory is read-only under current filesystem permissions; branch rename from `master` to `main` failed.
-- Runtime: current Node is 22.12.0; package requires >=22.13.0 and Payload 3.95 package engine warnings require Node ^22.23.5 (or supported later line). Validate using a supported runtime before claiming a clean install/build.
-- Current next action: finish source and app baseline; resolve local Git metadata permission and intended origin before pushing/PR/merge.
+- The source archive has been imported at the repository root. The supplied `AGENTS.md` is followed and included in the project.
+- Confirmed intended origin from the owner-linked browser session: `https://github.com/othmanee23/DecoBougies.git`. GitHub showed this repository empty when checked. The local `origin` now points there.
+- Local `main` exists at baseline `092e1d2`; current work is isolated to `feat/close-project-readiness-gaps`.
+- **BLOCKED: remote bootstrap and PR workflow.** `git push -u origin main` failed with HTTP 400; `git ls-remote origin` could not resolve `github.com` in this environment. Local `gh auth status` reports the `othmanee23` token invalid. The connected GitHub API now confirms `othmanee23/DecoBougies` is empty and grants admin/push permission, but source synchronization through the local git transport remains unavailable. No remote commit, PR, CI run, default-branch change or merge has occurred. Retry `git push -u origin main` and `git push -u origin feat/close-project-readiness-gaps` when DNS and local GitHub credentials are restored, then open a draft PR.
+- Supported Node runtime used for verification: 22.23.5 at `/private/tmp/deco-npm-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin`; system Node 22.12.0 is below the Payload runtime requirement.
 
-## Gap analysis and prioritized acceptance criteria
+## P0 — repository baseline and reproducible setup
 
-### P0 — Repository baseline and repeatable local setup
-- [x] Inspect supplied AGENTS.md, source archive, README, architecture, test notes, scripts, routes, API handlers, CMS schema, assets, unit and integration tests.
-- [ ] Confirm connected Déco Bougies repository identity, emptiness, access, default branch, and deployment-on-merge behavior; import and push baseline to `main` only after confirmation.
-- [x] Import project files at repository root; archive has placeholder `.env.example`, lockfile, documentation, code, tests, and reference WebP assets. Archive excludes generated DB/secrets.
-- [ ] `npm ci`, `setup:local`, seed and blank-data setup with supported Node; verify safe behavior and restart persistence.
-- [ ] Record baseline commands and results in TESTS.md; resolve all type, lint, test and production build failures without weakening checks.
+- [x] Read supplied instructions in full; inspect project source, routes, APIs, collections, scripts, assets, docs and tests.
+- [x] Confirm remote identity and emptiness; initialize local `main`, baseline commit and implementation feature branch.
+- [x] Import source at repository root and keep `.env`, SQLite databases, uploads, `node_modules`, `.next` and test outputs out of Git.
+- [x] Update Next.js to 16.5.1, supported by Payload 3.95; document Payload's supported Node engine range; pin Turbopack root to this project.
+- [x] Clean `npm ci` from lockfile under Node 22.23.5; `setup:local` kept existing `.env` intact; idempotent seed retained four fictional demo SKUs.
+- [x] Add GitHub Actions workflow for install, setup/seed, lint, typecheck, unit/integration/E2E tests and production build.
+- [ ] Push baseline `main`, verify/set remote default branch, and push feature PR. Exact blocker is above.
 
-### P1 — Core application verification and regression coverage
-- [ ] Run local app against isolated SQLite and inspect real browser output at mobile/tablet/desktop, reduced motion, console/network, keyboard, focus, labels, and contrast.
-- [ ] Exercise all public routes and real 404 status, images, links, metadata, canonicals, robots and selective sitemap.
-- [ ] E2E: admin bootstrap/login; product CRUD/media/availability; multi-product cart add/update/remove/reload/empty/invalid; checkout validation/server price/persistence/idempotency/failure/confirmation; admin order visibility, privacy, transitions/history, immutable prices, fees/notes and manual WhatsApp link; B2B lead submission and admin management.
-- [ ] Add repeatable Playwright (or equivalent) browser coverage and CI quality gates for install, lint, typecheck, tests, build and browser flows.
-- [ ] Verify persistence across restart and record screenshots/evidence without using real customer data or contacting real numbers.
+## P1 — application journeys and regression coverage
 
-### P2 — Security, data integrity, and CMS completeness
-- [ ] Review auth/access controls, validation, privacy, sanitization, rate limits, duplicate submissions, secrets, errors, and DB safety; test only isolated fictional data.
-- [ ] Audit order/lead APIs and CMS fields/hooks against acceptance criteria; cover transition boundaries, historical data immutability, and races/duplicate IDs.
-- [ ] Confirm admin workflows for products, media, orders and leads; improve usability/search/status filtering where gaps are observed.
-- [ ] Add CMS models/globals for categories, collections, editorial pages/articles, navigation, site settings and SEO; keep unfinished editorial content unpublished and avoid invented business facts.
-- [ ] Replace the process-local limiter with deployment-appropriate shared rate limiting only when its runtime/provider is available; document local protection limits.
+- [x] Fix cart hydration/storage subscription and client-side internal navigation; remove React lint errors and unused imports.
+- [x] Exercise actual browser flows manually: seeded catalogue, multi-item cart, quantity update and reload, checkout/order confirmation, B2B form and admin bootstrap screen. Fictitious test details only.
+- [x] Playwright: actual first-admin setup form, logout/login, product create/edit/activation and media upload/alt text in admin, order visibility/status update, lead review, cart add/update/remove/reload/empty/stale-item rejection, checkout validation/persistence, every editorial route and a real 404, three viewport widths, keyboard focus, image alternatives, and local indexing controls.
+- [x] Unit tests 5/5; isolated SQLite integration for trusted price, persistence, idempotency, private access, status history, origin/consent rejection and B2B lead.
+- [x] Production build through Next.js 16's supported Webpack backend; all 34 static paths generated and commerce/admin/API routes traced.
+- [ ] Add browser coverage for product deletion, order history display and lead updates from admin; cover all-route metadata/OG/canonicals and sitemap with approved live content; capture console/network errors and process-restart persistence.
+- [x] Capture desktop/mobile homepage screenshots; browser verifies hero text color/contrast styling, reduced-motion animation/transition removal, keyboard focus and 390/768/1280px overflow.
+- [ ] Capture accessibility/performance measurements (Lighthouse/lab); screenshots are visual evidence, not a conformance/performance score.
 
-### P3 — SEO, accessibility, performance, and brand quality
-- [ ] Audit each route’s unique metadata/H1/semantic structure, canonical/OG, alt text, internal links, schema applicability and noindex behavior.
-- [ ] Verify crawl exclusion of checkout/receipt/admin/internal/empty pages and non-indexing for local/staging; no production indexing before verified domain/content and owner authorization.
-- [ ] Inspect actual responsive design and approved V4 identity; fix broken assets, visual inconsistencies, layout shifts, reduced-motion issues, focus and contrast defects.
-- [ ] Measure representative lab performance (Lighthouse) and report environment/results; target LCP <=2.5s, INP <=200ms, CLS <=0.1 and Lighthouse 90+ where achievable; do not represent targets as measurements.
+## P2 — security, data integrity and CMS completeness
 
-### P4 — PostgreSQL, media, deployment, and operations
-- [ ] Verify current official Payload/Supabase/Cloudflare compatibility and document a supported Node/Postgres architecture and environment separation.
-- [ ] Generate/review migrations and verify persistence, media and behavior on an isolated PostgreSQL/Supabase staging environment if credentials/project are authorized and available. SQLite is not evidence of PostgreSQL readiness.
-- [ ] Choose and validate durable media storage; local filesystem is current implementation. Do not provision paid services or change live infrastructure without authorization.
-- [ ] Document secrets, migration/rollback, backups/restore, health checks, logs, cache/privacy, deployment and staging indexing controls; identify a compatible host and confirmed domain before deployment.
-- [ ] Confirm merge does not trigger an unapproved production deploy; no live DNS, production migration, deployment or indexing without explicit authorization.
+- [x] Review API boundaries and private collection access; isolated tests cover order/lead submission controls and admin-only order reads.
+- [x] Isolated integration verifies invalid status transitions, immutable historic prices/lines, delivery amount and internal notes, lead persistence/admin updates, and private lead/order access.
+- [ ] Add/edit categories, product collections, editorial pages/articles, navigation and site settings/SEO globals as needed; keep content unpublished until approved.
+- [ ] Complete admin filters/search and UI editing coverage for order transitions, delivery fee/internal notes and lead status workflows.
+- [ ] Replace process-local rate limiting with shared deployment-appropriate protection when deployment provider is chosen; retain local limits and document their scope.
+- [ ] Review privacy retention, safe errors, input sanitization, duplicate leads, user roles, reset flows and secret exposure with isolated tests.
+- [ ] Resolve remaining npm audit advisories when upstream offers compatible Payload/Drizzle fixes. Current audit after compatible DOMPurify override: 9 findings (6 moderate, 3 high; 0 critical). The npm suggested fix for `happy-dom`/Lexical requires a breaking Payload rich-text downgrade to 3.78.0; no forced downgrade applied. Drizzle/esbuild findings currently have no fix available.
 
-## Verified source inventory (not yet re-verified in this workspace)
+## P3 — SEO, accessibility, responsive quality and performance
 
-- Next.js App Router, React, TypeScript, Payload CMS; SQLite/PostgreSQL adapters declared.
-- CMS collections: users, products, media, orders, leads. Public APIs: products, orders, leads. Cart is localStorage; orders are manually confirmed via WhatsApp; B2B leads are persisted separately.
-- Supplied TESTS.md reports 5 unit tests, a SQLite integration scenario and HTTP/static checks passed in the delivery environment, but explicitly states interactive browser/device checks and PostgreSQL/performance-host checks remain outstanding. These are inherited claims, not re-run evidence.
-- No real product, price, stock, business contact, domain, legal identity, hosting credentials or PostgreSQL staging credentials are supplied. Do not invent them.
+- [ ] Review every published route's unique metadata, H1, semantics, canonical/OG, structured data applicability, internal links and indexability.
+- [ ] Verify robots and selective sitemap, including noindex for checkout/receipt/admin/internal and staging/local.
+- [ ] Inspect approved V4 identity, images, responsive layouts at mobile/tablet/desktop, reduced motion, layout shifts, focus and contrast.
+- [ ] Run representative Lighthouse/lab measurements and report environment/results; do not describe targets as measured results.
+
+## P4 — database, media, deployment and operations
+
+- [ ] Verify current Payload/Supabase PostgreSQL compatibility and implement reviewed/versioned migrations.
+- [ ] Test migrations, persistence, media storage and production-like behavior on isolated PostgreSQL/Supabase staging.
+- [ ] Choose and validate durable media storage; local media filesystem is current implementation.
+- [ ] Document production/staging secrets, backups/restore, migration rollback, health checks, logs, cache/privacy, deploy and recovery procedure.
+- [ ] Confirm Node host and Cloudflare integration against actual capabilities. Do not provision paid service, change DNS, run production migrations, deploy, or enable indexing without the actual domain/business facts and owner authorization.
+
+## External prerequisites (do not invent)
+
+- PostgreSQL/Supabase staging project and credentials; storage account/provider; approved hosting target and domain; production secret management.
+- Real product facts/SKUs/prices/availability, delivery and payment policies, business identity, contact details, legal/privacy/CNDP review, approved public content and image rights.
+- Valid GitHub authentication/network for `othmanee23/DecoBougies`, branch protection/default-branch permissions, and confirmation of deployment-on-merge behavior.
 
 ## Work log
 
-- 2026-12-09: Read the complete supplied project instructions and inspected the archive, docs, package scripts, app routes, CMS definitions, order/lead handlers, cart UI and integration test. `npm ci` started; environment emitted Node engine warnings (v22.12.0). Workspace Git has no remote and no commits; `.git/HEAD.lock` creation was denied when attempting the required branch rename. GitHub connector lists only unrelated `0Omaaar/DSIProject`; fetching its README returned 404. No remote was added and nothing was pushed.
+- 2026-12-09: Clean install from `package-lock.json` succeeded on Node 22.23.5. Setup preserved `.env`; demo seed was idempotent. Lint passed with 16 non-blocking warnings; typecheck passed; unit tests 5/5; isolated SQLite integration passed; Playwright 6/6 passed and now covers first-user setup, product edit/activation, order status edit, upload, lead/order admin, reduced motion and visual responsive checks; Next.js Webpack production build passed. Desktop screenshot was inspected and confirmed the hero heading/paragraph/CTA are readable against the dark overlay. Default Turbopack build remained silent in compilation beyond a minute on two attempts and was interrupted; `npm run build` uses Webpack and passes. `npm audit` returned 9 remaining findings after DOMPurify was overridden to 3.5.1. Full details and commands are in `TESTS.md`.
+- 2026-12-09: Feature branch commit `efa0ad4` contains the verified local implementation. Clean install from `package-lock.json` succeeded on Node 22.23.5. Setup preserved `.env`; demo seed was idempotent. Lint passed with 16 non-blocking warnings; typecheck passed; unit tests 5/5; isolated SQLite integration passed; Playwright 6/6 passed and covers first-user setup, product edit/activation, order status edit, upload, lead/order admin, reduced motion and visual responsive checks; Next.js Webpack production build passed. Desktop screenshot was inspected and confirmed the hero heading/paragraph/CTA are readable against the dark overlay. Default Turbopack build remained silent in compilation beyond a minute on two attempts and was interrupted; `npm run build` uses Webpack and passes. `npm audit` returned 9 remaining findings after DOMPurify was overridden to 3.5.1. GitHub's API confirmed the empty remote and admin permission, but local Git DNS/auth still prevents pushing; no PR/remote CI/merge exists. Full details and commands are in `TESTS.md`.

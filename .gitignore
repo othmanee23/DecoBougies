@@ -7,3 +7,5 @@ node_modules
 *.db-wal
 media-uploads
 *.tsbuildinfo
+test-results
+playwright-report

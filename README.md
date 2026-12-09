@@ -1,10 +1,10 @@
 # Déco Bougies — intégration V4 / V1 technique
 
-Projet Next.js 15.4.11 + Payload CMS 3.95.0, App Router et TypeScript. Les maquettes V4 validées ont été réunies en routes HTML initiales, avec leurs interactions, styles et monogramme. Les nouveaux écrans boutique/panier/checkout s'appuient sur les produits du CMS. Aucun tarif, stock, produit vendable de démonstration, numéro de téléphone de marque, domaine officiel ni client réel n'est livré.
+Projet Next.js 16.5.1 + Payload CMS 3.95.0, App Router et TypeScript. Les maquettes V4 validées ont été réunies en routes HTML initiales, avec leurs interactions, styles et monogramme. Les nouveaux écrans boutique/panier/checkout s'appuient sur les produits du CMS. Aucun tarif, stock, produit vendable de démonstration, numéro de téléphone de marque, domaine officiel ni client réel n'est livré.
 
 ## Lancer localement (parcours rapide)
 
-Node.js >= 22.13 ; npm. Le package-lock est fourni. Depuis le dossier extrait :
+Node.js 22.23.5+, 24.22.3+ ou 26.13.1+ (selon les versions maintenues prises en charge par Payload), npm. Le package-lock est fourni. Depuis le dossier extrait :
 
 ```bash
 npm ci
@@ -35,9 +35,11 @@ Le setup crée un fichier .env avec secret aléatoire, une base SQLite dédiée 
 
 ## Scripts
 - `npm test` : cinq tests unitaires métier.
+- `npm run lint` : ESLint sur les routes, composants, scripts, tests et scripts historiques. Les scripts statiques de `public/pages` gardent des avertissements de style ; aucune erreur bloquante ne doit rester.
 - `npm run typecheck` : contrôle TypeScript.
-- `npm run build` : compilation et génération statique. Pour construire en local sur SQLite, ajouter ALLOW_LOCAL_SQLITE=true à .env ; en production utiliser PostgreSQL.
+- `npm run build` : compilation et génération statique avec Webpack. Pour construire en local sur SQLite, ajouter ALLOW_LOCAL_SQLITE=true à .env ; en production utiliser PostgreSQL.
 - `npm run generate:types` et `npm run generate:importmap` : regénération après modification du CMS.
+- `npm run payload -- migrate:create` / `npm run payload -- migrate:status` / `npm run payload -- migrate` : outils Payload pour le cycle PostgreSQL. Voir [DEPLOYMENT.md](DEPLOYMENT.md) avant toute base staging/prod.
 - `npm run test:integration` : test sur une base SQLite jetable **dont le nom contient integration-test**. Exemple (les variables de test ne doivent pas servir en production) :
 ```bash
 DATABASE_URL=file:./integration-test.db DB_DRIVER=sqlite \
@@ -45,6 +47,7 @@ PAYLOAD_SECRET="$(openssl rand -hex 32)" SITE_URL=http://localhost:3000 \
 ENABLE_ORDERS=true ENABLE_LEADS=true NODE_ENV=development \
 npm run test:integration
 ```
+- `npm run test:e2e` : navigateur Playwright avec une base SQLite dédiée `playwright-test.db` et des comptes/produits/commandes fictifs. Installer Chromium avant le premier lancement avec `npx playwright install chromium`. Ne réutilise pas `deco-demo.db` et refuse PostgreSQL / production.
 
 ## Organisation
 - src/content/pages.json : contenu éditorial des 28 maquettes, y compris la 404 ; aucun HTML public n'est chargé depuis une source externe.
@@ -67,3 +70,4 @@ npm run test:integration
 - Installer un vrai adaptateur email pour récupération de compte si souhaitée ; aucun email de commande ni message WhatsApp automatique n'est prévu.
 - Faire une recette navigateur mobile/desktop, devis, commande, rechargement, 404, accessibilité, Lighthouse et Search Console. La mesure de Core Web Vitals doit se faire sur le déploiement final.
 - À terme refactoriser les fragments HTML historiques en composants React métier et blocs Payload éditables ; ils sont conservés à cette étape afin de ne pas réinventer la DA V4. Les produits, leads, commandes et médias sont déjà administrables. Pages éditoriales et contenus sont versionnés en code, pas encore éditables dans Payload.
+- Parcours d'environnements, PostgreSQL/Supabase, migrations, stockage, Cloudflare, sauvegarde et rollback : [DEPLOYMENT.md](DEPLOYMENT.md). La procédure y décrit les prérequis; aucun staging ni déploiement n'a été validé.

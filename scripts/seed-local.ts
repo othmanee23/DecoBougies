@@ -18,8 +18,8 @@ const entries=[
 for(const entry of entries){
  const exists=await payload.find({collection:'products',where:{sku:{equals:entry.sku}},limit:1,overrideAccess:true})
  if(exists.docs.length){console.log('Déjà présent : '+entry.sku);continue}
- const media=await payload.create({collection:'media',data:{alt:entry.alt+' — démonstration uniquement'},filePath:path.join(root,'public','media',entry.image),overrideAccess:true})
  const {image,...product}=entry
+ const media=await payload.create({collection:'media',data:{alt:entry.alt+' — démonstration uniquement'},filePath:path.join(root,'public','media',image),overrideAccess:true})
  await payload.create({collection:'products',data:{...product,photo:media.id,description:'Produit de démonstration pour tester le panier et le checkout. Prix fictif, disponibilité et caractéristiques non contractuelles.',maxPerOrder:20,active:true},overrideAccess:true})
  console.log('Ajouté : '+entry.name)
 }

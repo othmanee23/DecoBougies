@@ -34,7 +34,7 @@
     const response=await fetch('/api/store/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     const out=await response.json();if(!response.ok)throw new Error(out.error||'Envoi impossible.')
     form.reset();result.textContent='Votre demande a bien été reçue. Référence : '+out.reference
-    if(kind==='quote'){sessionStorage.setItem('deco-lead-receipt',out.reference);location.assign('/merci')}
+    if(kind==='quote'){sessionStorage.setItem('deco-lead-receipt',out.reference);const link=d.createElement('a');link.href='/merci';link.hidden=true;d.body.append(link);link.click();link.remove()}
    }catch(err){result.textContent=err instanceof Error?err.message:'Envoi impossible.'}
    finally{pending=false;buttons.forEach(b=>b.disabled=false)}
  },true)
