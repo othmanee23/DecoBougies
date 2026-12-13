@@ -16,7 +16,7 @@ Updated: 2026-12-13
 - `npm run lint` — passed, zero errors and 16 warnings (legacy page-script expressions and existing CSS/image patterns). Warnings are listed, not suppressed.
 - `npm run typecheck` — passed.
 - `npm test` — passed, 5/5 domain tests.
-- Isolated SQLite integration — passed. It covered trusted server-side pricing, order persistence, duplicate order and lead request idempotency, admin/catalogue/commerce role boundaries, active taxonomy relationships, private order/lead access, status/history updates, origin/consent rejection, and a distinct B2B lead. It removes and recreates only its guarded `integration-test` database before each run. Command:
+- Isolated SQLite integration — passed. It covered trusted server-side pricing, order persistence, duplicate order and lead request idempotency, admin/catalogue/commerce role boundaries, active taxonomy relationships, private order/lead access, status/history updates, commerce-role reference/status/date range queries, origin/consent rejection, and a distinct B2B lead. It removes and recreates only its guarded `integration-test` database before each run. Command:
   ```bash
   DATABASE_URL=file:./integration-test.db DB_DRIVER=sqlite \
     PAYLOAD_SECRET=<ephemeral-test-secret> SITE_URL=http://localhost:3000 \
