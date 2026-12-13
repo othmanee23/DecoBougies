@@ -10,7 +10,7 @@ Next.js 16 App Router + TypeScript (front public, génération statique, routes 
 - L'API valide le contenu, recalcule le prix depuis les produits actifs en base, limite les quantités et crée une commande avec identifiant unique. La confirmation ne s'affiche qu'après succès et le panier est alors vidé. Clé d'idempotence par soumission (réessais du même envoi).
 - L'admin ouvre la liste des commandes, accède au détail, au sous-total enregistré, aux coordonnées, aux notes internes et à un lien WhatsApp pré-rempli. Il confirme disponibilité, frais de livraison et modalités de paiement manuellement. Le statut n'est jamais modifié par un clic WhatsApp.
 - Workflow : Nouvelle → Contactée → Confirmée → En préparation → Expédiée → Livrée. Annulation admise jusqu'à la livraison ; confirmation directe autorisée à partir de Nouvelle. Historique horodaté; prix et quantités de commande figés. Pas de réservation de stock automatique à ce stade.
-- B2B : /professionnels et pages secteurs, collections, catalogue professionnel, sur-mesure, formulaires devis, contact. Une demande crée un lead séparé ; aucun checkout imposé à un professionnel.
+- B2B : /professionnels et pages secteurs, collections, catalogue professionnel, sur-mesure, formulaires devis, contact. Une demande crée un lead séparé avec clé d’idempotence stable pendant les réessais ; aucun checkout imposé à un professionnel.
 - Les prix affichés sont issus d'un produit actif, en MAD. Livraison et paiement à convenir. Aucun prix, stock ou délai de marque inventé.
 
 ## 3. Modèle de données

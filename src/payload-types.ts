@@ -289,6 +289,7 @@ export interface Order {
 export interface Lead {
   id: number;
   reference: string;
+  requestId?: string | null;
   kind: 'quote' | 'catalogue' | 'contact';
   name: string;
   company?: string | null;
@@ -567,6 +568,7 @@ export interface OrdersSelect<T extends boolean = true> {
  */
 export interface LeadsSelect<T extends boolean = true> {
   reference?: T;
+  requestId?: T;
   kind?: T;
   name?: T;
   company?: T;

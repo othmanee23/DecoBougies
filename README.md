@@ -59,7 +59,7 @@ npm run test:integration
 - src/app/(payload) : administration et API native de Payload.
 - src/app/api/store : API publique filtrée (produits, commandes, leads).
 - src/payload.config.ts : Users avec rôles, Categories, Collections, Products, Media, Orders, Leads. Les relations produit-catégorie et produit-collections sont disponibles dans l'admin.
-- src/migrations : migrations PostgreSQL initiale et incrémentale (rôles) générées depuis le schéma Payload. Elles sont versionnées mais n'ont pas encore été appliquées sur PostgreSQL/Supabase.
+- src/migrations : migrations PostgreSQL initiale, rôles et idempotence B2B versionnées depuis le schéma Payload. Elles sont versionnées mais n'ont pas encore été appliquées sur PostgreSQL/Supabase.
 - src/lib/domain.mjs : validation, normalisation téléphonique, calcul prix, transitions.
 - src/components : composants commerce, coquille, page éditoriale et champ WhatsApp.
 
