@@ -3,7 +3,7 @@
 ## État vérifié
 
 - L'application compile localement avec Next.js 16.5.1, Payload 3.95.0 et Node 22.23.5. La recette actuelle utilise uniquement SQLite.
-- Le dépôt déclare PostgreSQL via `@payloadcms/db-postgres` et contient trois migrations versionnées à partir de la configuration du 2026-12-13 (schéma initial, rôles, puis clé d’idempotence des leads). Elles n'ont pas été exécutées sur PostgreSQL; aucune connexion Supabase, stockage objet, hôte Node, domaine ou Cloudflare n'a été vérifié.
+- Le dépôt déclare PostgreSQL via `@payloadcms/db-postgres` et contient quatre migrations versionnées à partir de la configuration du 2026-12-13 (schéma initial, rôles, idempotence des leads et journal éditorial). Elles n'ont pas été exécutées sur PostgreSQL; aucune connexion Supabase, stockage objet, hôte Node, domaine ou Cloudflare n'a été vérifié.
 - Aucun environnement ne doit être traité comme prêt pour la production tant que ses prérequis de données, sécurité, contenu légal et infrastructure ne sont pas confirmés.
 
 ## Architecture visée (à valider sur le compte réel)
@@ -28,7 +28,7 @@ Cloudflare ne doit pas être choisi comme runtime Payload par simple analogie av
 
 ## Migrations PostgreSQL
 
-La migration `20261213_203233_bootstrap_payload_schema.ts` crée le schéma Payload initial sur une base vide, incluant Users, catégories, collections, produits, médias, commandes, leads et tables internes. `20261213_204153_add_admin_catalogue_commerce_roles.ts` ajoute le rôle compte avec `admin` par défaut, et `20261213_205300_add_lead_idempotency.ts` ajoute une clé de requête unique nullable pour les leads. Les trois sont dans `src/migrations/index.ts`. Le `down` initial supprime les tables: **la séquence est destructive en rollback et ne doit être appliquée qu'à un projet staging confirmé comme neuf, ou après sauvegarde et revue adaptée.** Elle n'a pas été appliquée/testée sur PostgreSQL. Ne pas lancer `migrate:fresh`, `migrate:refresh` ou `migrate:reset` sur des données utiles.
+La migration `20261213_203233_bootstrap_payload_schema.ts` crée le schéma Payload initial sur une base vide, incluant Users, catégories, collections, produits, médias, commandes, leads et tables internes. `20261213_204153_add_admin_catalogue_commerce_roles.ts` ajoute le rôle compte avec `admin` par défaut, et `20261213_205300_add_lead_idempotency.ts` ajoute une clé de requête unique nullable pour les leads; `20261213_210500_add_editorial_articles.ts` ajoute la table éditoriale, son statut de publication, sa relation média et son lien de document verrouillé. Les quatre sont dans `src/migrations/index.ts`. Le `down` initial supprime les tables: **la séquence est destructive en rollback et ne doit être appliquée qu'à un projet staging confirmé comme neuf, ou après sauvegarde et revue adaptée.** Elle n'a pas été appliquée/testée sur PostgreSQL. Ne pas lancer `migrate:fresh`, `migrate:refresh` ou `migrate:reset` sur des données utiles.
 
 Après attribution d'un projet staging jetable et du mode de connexion adapté :
 

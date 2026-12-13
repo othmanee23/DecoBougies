@@ -2,7 +2,7 @@
 Version technique 1 · Décembre 2026
 
 ## 1. Choix d'architecture
-Next.js 16 App Router + TypeScript (front public, génération statique, routes serveur) ; Payload CMS 3.95 intégré (administration, produit/média, commandes, leads) ; SQLite en développement, PostgreSQL en production. Le runtime Node doit respecter les engines déclarés par Payload : 22.23.5+, 24.22.3+ ou 26.13.1+. Même déploiement logique, séparation stricte UI public, admin et traitement serveur. Le checkout ne collecte pas de carte bancaire. WhatsApp est un canal de traitement humain après enregistrement de la commande, jamais un substitut à la base.
+Next.js 16 App Router + TypeScript (front public, génération statique, routes serveur) ; Payload CMS 3.95 intégré (administration, catalogue/taxonomie, médias, commandes, leads et journal éditorial) ; SQLite en développement, PostgreSQL en production. Le runtime Node doit respecter les engines déclarés par Payload : 22.23.5+, 24.22.3+ ou 26.13.1+. Même déploiement logique, séparation stricte UI public, admin et traitement serveur. Le checkout ne collecte pas de carte bancaire. WhatsApp est un canal de traitement humain après enregistrement de la commande, jamais un substitut à la base.
 
 ## 2. Parcours et règles
 - B2C : /boutique → /boutique/[slug] → /panier → /checkout → /commande-recue.
@@ -10,7 +10,7 @@ Next.js 16 App Router + TypeScript (front public, génération statique, routes 
 - L'API valide le contenu, recalcule le prix depuis les produits actifs en base, limite les quantités et crée une commande avec identifiant unique. La confirmation ne s'affiche qu'après succès et le panier est alors vidé. Clé d'idempotence par soumission (réessais du même envoi).
 - L'admin ouvre la liste des commandes, accède au détail, au sous-total enregistré, aux coordonnées, aux notes internes et à un lien WhatsApp pré-rempli. Il confirme disponibilité, frais de livraison et modalités de paiement manuellement. Le statut n'est jamais modifié par un clic WhatsApp.
 - Workflow : Nouvelle → Contactée → Confirmée → En préparation → Expédiée → Livrée. Annulation admise jusqu'à la livraison ; confirmation directe autorisée à partir de Nouvelle. Historique horodaté; prix et quantités de commande figés. Pas de réservation de stock automatique à ce stade.
-- B2B : /professionnels et pages secteurs, collections, catalogue professionnel, sur-mesure, formulaires devis, contact. Une demande crée un lead séparé avec clé d’idempotence stable pendant les réessais ; aucun checkout imposé à un professionnel.
+- B2B : /professionnels et pages secteurs, collections, catalogue professionnel, sur-mesure, formulaires devis, contact. Journal : articles gérés dans Payload, brouillons privés, publication datée, rendu serveur et indexation conditionnelle. Une demande crée un lead séparé avec clé d’idempotence stable pendant les réessais ; aucun checkout imposé à un professionnel.
 - Les prix affichés sont issus d'un produit actif, en MAD. Livraison et paiement à convenir. Aucun prix, stock ou délai de marque inventé.
 
 ## 3. Modèle de données

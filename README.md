@@ -21,6 +21,7 @@ Le setup crée un fichier .env avec secret aléatoire, une base SQLite dédiée 
 
 - http://localhost:3000 : accueil V4 ; menus et parcours.
 - http://localhost:3000/plan-du-site : index des pages intégrées.
+- http://localhost:3000/journal : journal géré dans Payload. Il indique clairement lorsqu’aucun article n’a été approuvé et publié.
 - http://localhost:3000/boutique : quatre références de test immédiatement disponibles; les catégories et collections actives administrées dans Payload filtrent les produits associés.
 - http://localhost:3000/panier : modification/suppression des quantités.
 - http://localhost:3000/checkout : saisir uniquement des informations fictives ; consentir puis soumettre. La confirmation affiche une référence de commande.
@@ -58,8 +59,8 @@ npm run test:integration
 - src/app/(site) : pages éditoriales SSG, pages B2C dynamiques et panier/checkout.
 - src/app/(payload) : administration et API native de Payload.
 - src/app/api/store : API publique filtrée (produits, commandes, leads).
-- src/payload.config.ts : Users avec rôles, Categories, Collections, Products, Media, Orders, Leads. Les relations produit-catégorie et produit-collections sont disponibles dans l'admin.
-- src/migrations : migrations PostgreSQL initiale, rôles et idempotence B2B versionnées depuis le schéma Payload. Elles sont versionnées mais n'ont pas encore été appliquées sur PostgreSQL/Supabase.
+- src/payload.config.ts : Users avec rôles, Categories, Collections, Products, Media, Orders, Leads et Articles. Les relations produit-catégorie et produit-collections sont disponibles dans l'admin.
+- src/migrations : migrations PostgreSQL initiale, rôles, idempotence B2B et collection Articles versionnées depuis le schéma Payload. Elles sont versionnées mais n'ont pas encore été appliquées sur PostgreSQL/Supabase.
 - src/lib/domain.mjs : validation, normalisation téléphonique, calcul prix, transitions.
 - src/components : composants commerce, coquille, page éditoriale et champ WhatsApp.
 
@@ -71,6 +72,6 @@ npm run test:integration
 - Activer ENABLE_ORDERS / ENABLE_LEADS puis SITE_INDEXABLE=true uniquement après validation. Rebuild des pages statiques après modification de configuration.
 - Installer un vrai adaptateur email pour récupération de compte si souhaitée ; aucun email de commande ni message WhatsApp automatique n'est prévu.
 - Faire une recette navigateur mobile/desktop, devis, commande, rechargement, 404, accessibilité, Lighthouse et Search Console. La mesure de Core Web Vitals doit se faire sur le déploiement final.
-- À terme refactoriser les fragments HTML historiques en composants React métier et blocs Payload éditables ; ils sont conservés à cette étape afin de ne pas réinventer la DA V4. Les produits, leads, commandes et médias sont déjà administrables. Pages éditoriales et contenus sont versionnés en code, pas encore éditables dans Payload.
+- À terme refactoriser les fragments HTML historiques en composants React métier et blocs Payload éditables ; ils sont conservés à cette étape afin de ne pas réinventer la DA V4. Les produits, leads, commandes, médias et articles sont administrables. Les maquettes V4 historiques restent versionnées en code; aucun article ni contenu éditorial n’est préchargé dans Payload.
 - Parcours d'environnements, PostgreSQL/Supabase, migrations, stockage, Cloudflare, sauvegarde et rollback : [DEPLOYMENT.md](DEPLOYMENT.md). La procédure y décrit les prérequis; aucun staging ni déploiement n'a été validé.
 - Rapports de recette SEO et performance locale : [SEO.md](SEO.md) et [PERFORMANCE.md](PERFORMANCE.md). Les mesures locales ne remplacent pas les validations d'un staging public.

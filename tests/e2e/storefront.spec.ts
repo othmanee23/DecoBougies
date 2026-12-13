@@ -142,6 +142,23 @@ test('B2C multi-product cart, reload, server-side checkout, admin login and orde
   await page.getByRole('button', { name: /^Save$/i }).click()
   await expect(page.getByRole('heading', { name: uploadName })).toBeVisible()
   await expect(page.locator('input[name="alt"]')).toHaveValue('Visuel de test E2E')
+
+  await page.goto('/admin/collections/articles/create')
+  await page.locator('input[name="title"]').fill('E2E Article éditorial')
+  await page.locator('input[name="slug"]').fill('e2e-article-editorial')
+  await page.locator('textarea[name="excerpt"]').fill('Résumé éditorial créé pendant la recette navigateur.')
+  await page.locator('textarea[name="body"]').fill('Premier paragraphe fictif pour la recette du journal.\n\nSecond paragraphe de contenu de démonstration.')
+  await page.getByRole('button', { name: /^Save$/i }).click()
+  const draftResponse = await page.goto('/journal/e2e-article-editorial')
+  expect(draftResponse?.status()).toBe(404)
+  await page.goto('/admin/collections/articles')
+  await page.getByRole('link', { name: 'E2E Article éditorial' }).click()
+  await page.getByRole('main').getByRole('combobox').last().click()
+  await page.getByRole('option', { name: 'Publié' }).click()
+  await page.getByRole('button', { name: /^Save$/i }).click()
+  await page.goto('/journal/e2e-article-editorial')
+  await expect(page.getByRole('heading', { name: 'E2E Article éditorial' })).toBeVisible()
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Résumé éditorial créé pendant la recette navigateur.')
 })
 
 test('B2B quote form stores a distinct lead and admin can update its status and notes', async ({ page }) => {
