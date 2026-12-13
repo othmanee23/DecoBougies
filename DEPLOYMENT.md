@@ -3,7 +3,7 @@
 ## État vérifié
 
 - L'application compile localement avec Next.js 16.5.1, Payload 3.95.0 et Node 22.23.5. La recette actuelle utilise uniquement SQLite.
-- Le dépôt déclare PostgreSQL via `@payloadcms/db-postgres`, mais aucune migration PostgreSQL, connexion Supabase, stockage objet, hôte Node, domaine ou Cloudflare n'a été vérifié.
+- Le dépôt déclare PostgreSQL via `@payloadcms/db-postgres` et contient deux migrations générées à partir de la configuration du 2026-12-13 (schéma initial puis rôle des comptes). Elles n'ont pas été exécutées sur PostgreSQL; aucune connexion Supabase, stockage objet, hôte Node, domaine ou Cloudflare n'a été vérifié.
 - Aucun environnement ne doit être traité comme prêt pour la production tant que ses prérequis de données, sécurité, contenu légal et infrastructure ne sont pas confirmés.
 
 ## Architecture visée (à valider sur le compte réel)
@@ -28,13 +28,13 @@ Cloudflare ne doit pas être choisi comme runtime Payload par simple analogie av
 
 ## Migrations PostgreSQL
 
-Le schéma Payload actuel n'a pas de migration versionnée et n'a jamais été appliqué sur PostgreSQL. **Ne pas démarrer le staging avec un schéma implicite, ne pas lancer `migrate:fresh`, `migrate:refresh` ou `migrate:reset` sur des données utiles.**
+La migration `20261213_203233_bootstrap_payload_schema.ts` crée le schéma Payload initial sur une base vide, incluant Users, catégories, collections, produits, médias, commandes, leads et tables internes. `20261213_204153_add_admin_catalogue_commerce_roles.ts` ajoute le rôle compte avec `admin` par défaut. Toutes deux sont dans `src/migrations/index.ts`. Le `down` initial supprime les tables: **la séquence est destructive en rollback et ne doit être appliquée qu'à un projet staging confirmé comme neuf, ou après sauvegarde et revue adaptée.** Elle n'a pas été appliquée/testée sur PostgreSQL. Ne pas lancer `migrate:fresh`, `migrate:refresh` ou `migrate:reset` sur des données utiles.
 
 Après attribution d'un projet staging jetable et du mode de connexion adapté :
 
 1. Vérifier `DB_DRIVER=postgres`, `DATABASE_URL` TLS valide et `PAYLOAD_SECRET` dans un terminal protégé. Ne pas afficher la chaîne de connexion.
-2. Comparer `src/payload.config.ts` avec l'état attendu, puis créer la migration via `npm run payload -- migrate:create`.
-3. Lire le SQL/TypeScript généré et son `down`; faire examiner toute suppression, réécriture de données ou opération non réversible.
+2. Comparer `src/payload.config.ts` et `src/migrations/20261213_203233_bootstrap_payload_schema.ts` à l'état réel de la base. Cette migration est un schéma initial, pas une migration de rapprochement pour une base pré-existante.
+3. Lire le SQL/TypeScript généré et son `down`; faire examiner toute suppression, réécriture de données ou opération non réversible. Toute modification de schéma après cette version doit produire une nouvelle migration.
 4. Appliquer sur une base staging vide puis une seconde base de test contenant les données synthétiques utiles. Exécuter `npm run payload -- migrate:status`, les tests d'intégration et les parcours navigateur avec le bon adaptateur.
 5. Documenter une sauvegarde récupérable et une restauration testée avant toute migration de base avec des données conservées.
 6. Exécuter en CI/déploiement uniquement après validation de la migration sur staging. Le déploiement est refusé si migration, tests ou build échouent.
@@ -70,7 +70,7 @@ Garder `SITE_INDEXABLE=false` et `LEGAL_READY=false` sur local/staging. N'active
 
 ## Prérequis ouverts
 
-- Projet Supabase staging autorisé, mode de connexion et URL secrète; migration générée et revue; test PostgreSQL complet.
+- Projet Supabase staging autorisé, mode de connexion et URL secrète; vérification de la base vide ou plan d'adaptation de migration; test PostgreSQL complet.
 - Hôte Node, stockage média durable et environnement de sauvegarde/restauration.
 - Domaine final, compte Cloudflare, règles TLS/DNS/cache et preuve qu'un push/merge ne déclenche pas de publication non voulue.
 - Données catalogue réelles, modalités de livraison/paiement, textes légaux/privacy et validation CNDP applicable.

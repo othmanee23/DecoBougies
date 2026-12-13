@@ -3,8 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 const pageContent = JSON.parse(readFileSync(new URL('../../src/content/pages.json', import.meta.url), 'utf8')) as Record<string, unknown>
+const routeMetadata = pageContent as Record<string, { indexable: boolean; candidate: boolean }>
 
 test('B2C multi-product cart, reload, server-side checkout, admin login and order visibility', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.goto('/boutique')
   const alpha = page.locator('article').filter({ hasText: 'E2E Candle Alpha' })
   const beta = page.locator('article').filter({ hasText: 'E2E Candle Beta' })
@@ -69,15 +71,37 @@ test('B2C multi-product cart, reload, server-side checkout, admin login and orde
   await page.getByRole('link', { name: new RegExp(reference!) }).click()
   await page.getByRole('main').getByRole('combobox').first().click()
   await page.getByText('Contactée', { exact: true }).click()
+  await page.locator('input[name="deliveryMinor"]').fill('3000')
+  await page.locator('textarea[name="internalNotes"]').fill('Frais et suivi fictifs pour test navigateur.')
   await page.getByRole('button', { name: /^Save$/i }).click()
   await expect(page.getByText('Contactée', { exact: true }).first()).toBeVisible()
+  await expect(page.locator('input[name="deliveryMinor"]')).toHaveValue('3000')
+  await expect(page.locator('textarea[name="internalNotes"]')).toHaveValue('Frais et suivi fictifs pour test navigateur.')
+  await expect(page.getByText('History 02')).toBeVisible()
+
+  await page.goto('/admin/collections/categories/create')
+  await page.locator('input[name="name"]').fill('E2E Catégorie')
+  await page.locator('input[name="slug"]').fill('e2e-categorie')
+  await page.getByRole('checkbox', { name: 'Active' }).check()
+  await page.getByRole('button', { name: /^Save$/i }).click()
+  await expect(page.getByText('E2E Catégorie').first()).toBeVisible()
+  await page.goto('/admin/collections/collections/create')
+  await page.locator('input[name="name"]').fill('E2E Collection')
+  await page.locator('input[name="slug"]').fill('e2e-collection')
+  await page.getByRole('checkbox', { name: 'Active' }).check()
+  await page.getByRole('button', { name: /^Save$/i }).click()
+  await expect(page.getByText('E2E Collection').first()).toBeVisible()
 
   await page.goto('/admin/collections/products/create')
   await page.locator('input[name="name"]').fill('E2E Admin Product')
   await page.locator('input[name="slug"]').fill('e2e-admin-product')
   await page.locator('input[name="sku"]').fill('E2E-ADMIN-001')
-  await page.getByRole('combobox').click()
+  await page.getByRole('combobox').first().click()
   await page.getByText('decoratives', { exact: true }).click()
+  await page.getByRole('combobox').nth(1).click()
+  await page.getByText('E2E Catégorie', { exact: true }).click()
+  await page.getByRole('combobox').nth(2).click()
+  await page.getByText('E2E Collection', { exact: true }).click()
   await page.getByRole('spinbutton', { name: /Prix en centimes de MAD/ }).fill('19900')
   await page.getByRole('checkbox', { name: 'Active' }).check()
   await page.getByRole('button', { name: /^Save$/i }).click()
@@ -88,7 +112,24 @@ test('B2C multi-product cart, reload, server-side checkout, admin login and orde
   await page.getByRole('button', { name: /^Save$/i }).click()
   await expect(page.locator('textarea[name="description"]')).toHaveValue('Description mise à jour depuis l’administration.')
   await page.goto('/boutique')
+  await page.getByRole('button', { name: 'E2E Catégorie' }).click()
   await expect(page.locator('article').filter({ hasText: 'E2E Admin Product' })).toBeVisible()
+  await expect(page.locator('article').filter({ hasText: 'E2E Candle Alpha' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'E2E Collection' }).click()
+  await expect(page.locator('article').filter({ hasText: 'E2E Admin Product' })).toBeVisible()
+  await expect(page.locator('article').filter({ hasText: 'E2E Candle Alpha' })).toHaveCount(0)
+  await expect(page.locator('.shop-collections')).toContainText('E2E Collection')
+  await page.getByRole('button', { name: 'Tout voir' }).click()
+  await expect(page.locator('article').filter({ hasText: 'E2E Candle Alpha' })).toBeVisible()
+  await page.goto('/admin/collections/products')
+  await page.getByRole('link', { name: 'E2E Admin Product' }).click()
+  await page.locator('.doc-controls__dots').click()
+  await page.locator('#action-delete').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: /^Confirm$/i }).click()
+  await expect(page).toHaveURL(/\/admin\/collections\/products(?:\?|$)/)
+  await page.goto('/boutique')
+  await expect(page.locator('article').filter({ hasText: 'E2E Admin Product' })).toHaveCount(0)
 
   await page.goto('/admin/collections/media/create')
   const uploadName = `e2e-reference-${randomUUID()}.webp`
@@ -103,7 +144,7 @@ test('B2C multi-product cart, reload, server-side checkout, admin login and orde
   await expect(page.locator('input[name="alt"]')).toHaveValue('Visuel de test E2E')
 })
 
-test('B2B quote form stores a distinct lead and confirms it', async ({ page }) => {
+test('B2B quote form stores a distinct lead and admin can update its status and notes', async ({ page }) => {
   await page.goto('/#contact')
   await page.getByLabel('Nom *').fill('Client E2E')
   await page.getByLabel('Entreprise *').fill('Entreprise fictive E2E')
@@ -122,19 +163,50 @@ test('B2B quote form stores a distinct lead and confirms it', async ({ page }) =
   await expect(page).toHaveURL(/\/admin$/)
   await page.goto('/admin/collections/leads')
   await expect(page.getByText('Entreprise fictive E2E').first()).toBeVisible()
+  await page.getByRole('link', { name: /PR-[0-9A-F]{16}/ }).click()
+  await page.getByRole('main').getByRole('combobox').last().click()
+  await page.getByRole('option', { name: 'contacted' }).click()
+  await page.locator('textarea[name="internalNotes"]').fill('Suivi fictif ajouté depuis le test.')
+  await page.getByRole('button', { name: /^Save$/i }).click()
+  await expect(page.locator('textarea[name="internalNotes"]')).toHaveValue('Suivi fictif ajouté depuis le test.')
 })
 
 test('public routes return the branded page and unknown paths return a real 404', async ({ page }) => {
   const editorialRoutes = Object.keys(pageContent).filter((route) => route !== '/404')
+  const titles = new Set<string>()
   for (const route of [...editorialRoutes, '/boutique', '/panier', '/checkout']) {
     const response = await page.goto(route)
     expect(response?.status(), route).toBe(200)
     await expect(page.locator('h1').first(), route).toBeVisible()
+    const title = await page.title()
+    expect(title.trim(), `${route} document title`).not.toBe('')
+    titles.add(title)
+    if (!routeMetadata[route]?.candidate && (routeMetadata[route]?.indexable || !routeMetadata[route])) {
+      await expect(page.locator('meta[name="description"]'), `${route} description`).toHaveAttribute('content', /.+/)
+    }
   }
+  expect(titles.size).toBe([...editorialRoutes, '/boutique', '/panier', '/checkout'].length)
 
   const missing = await page.goto('/route-e2e-inexistante')
   expect(missing?.status()).toBe(404)
   await expect(page.getByText(/hors du cadre/)).toBeVisible()
+})
+
+test('homepage loads without browser errors or failed first-party requests', async ({ page }) => {
+  const pageErrors: string[] = []
+  const consoleErrors: string[] = []
+  const failedResponses: string[] = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+  page.on('response', (response) => {
+    if (response.url().startsWith('http://127.0.0.1:3000') && response.status() >= 500) failedResponses.push(`${response.status()} ${response.url()}`)
+  })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: /Une lumière/ })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  expect(pageErrors).toEqual([])
+  expect(consoleErrors).toEqual([])
+  expect(failedResponses).toEqual([])
 })
 
 test('mobile homepage fits the viewport and exposes meaningful image alternatives', async ({ page }) => {
@@ -160,9 +232,13 @@ test('local indexing stays disabled and keyboard focus remains visible', async (
   const robots = await page.request.get('/robots.txt')
   expect(await robots.text()).toContain('Disallow: /admin/')
   expect(await robots.text()).not.toContain('Sitemap:')
+  const sitemap = await page.request.get('/sitemap.xml')
+  expect(sitemap.status()).toBe(200)
+  expect(await sitemap.text()).not.toContain('<loc>')
 
   await page.goto('/')
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   await page.keyboard.press('Tab')
   const focused = page.locator(':focus')
   await expect(focused).toBeVisible()
@@ -172,6 +248,12 @@ test('local indexing stays disabled and keyboard focus remains visible', async (
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
   expect(await page.locator('.hero-center h1').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
   expect(await page.locator('.hero-scene .frame').first().evaluate((element) => getComputedStyle(element).transitionDuration)).toBe('0s')
+  await page.goto('/panier')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  await page.goto('/checkout')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  await page.goto('/admin/login')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 })
 
 test('checkout rejects a stale cart product and disables submission', async ({ page }) => {

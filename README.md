@@ -21,10 +21,11 @@ Le setup crée un fichier .env avec secret aléatoire, une base SQLite dédiée 
 
 - http://localhost:3000 : accueil V4 ; menus et parcours.
 - http://localhost:3000/plan-du-site : index des pages intégrées.
-- http://localhost:3000/boutique : quatre références de test immédiatement disponibles.
+- http://localhost:3000/boutique : quatre références de test immédiatement disponibles; les catégories et collections actives administrées dans Payload filtrent les produits associés.
 - http://localhost:3000/panier : modification/suppression des quantités.
 - http://localhost:3000/checkout : saisir uniquement des informations fictives ; consentir puis soumettre. La confirmation affiche une référence de commande.
 - http://localhost:3000/admin : Commerce → Commandes. Ouvrir la commande, consulter la référence, les lignes et le sous-total. Le bouton WhatsApp prépare un message sans l'envoyer ; **ne pas contacter un numéro réel pendant la recette**. Modifier le statut (Nouvelle → Contactée → Confirmée → En préparation → Expédiée → Livrée) et enregistrer chaque étape. Les lignes et prix d'origine restent figés.
+- Dans `/admin` → Administration → Utilisateurs, le premier compte est administrateur. Les comptes admin peuvent attribuer les rôles `catalogue` (produits/médias/taxonomie) ou `commerce` (commandes/leads); ces rôles limitent l'accès aux données client et au catalogue.
 - http://localhost:3000/demander-un-devis : tester une demande professionnelle fictive ; dans /admin → Commerce → Demandes B2B / contact, retrouver le lead distinct.
 - http://localhost:3000/une-page-inexistante : vérifier la page 404 V4.
 - http://localhost:3000/robots.txt et /sitemap.xml : observer les règles de staging. Le sitemap ne contient aucune URL indexable tant que SITE_INDEXABLE=false.
@@ -57,7 +58,8 @@ npm run test:integration
 - src/app/(site) : pages éditoriales SSG, pages B2C dynamiques et panier/checkout.
 - src/app/(payload) : administration et API native de Payload.
 - src/app/api/store : API publique filtrée (produits, commandes, leads).
-- src/payload.config.ts : Users, Products, Media, Orders, Leads.
+- src/payload.config.ts : Users avec rôles, Categories, Collections, Products, Media, Orders, Leads. Les relations produit-catégorie et produit-collections sont disponibles dans l'admin.
+- src/migrations : migrations PostgreSQL initiale et incrémentale (rôles) générées depuis le schéma Payload. Elles sont versionnées mais n'ont pas encore été appliquées sur PostgreSQL/Supabase.
 - src/lib/domain.mjs : validation, normalisation téléphonique, calcul prix, transitions.
 - src/components : composants commerce, coquille, page éditoriale et champ WhatsApp.
 
@@ -71,3 +73,4 @@ npm run test:integration
 - Faire une recette navigateur mobile/desktop, devis, commande, rechargement, 404, accessibilité, Lighthouse et Search Console. La mesure de Core Web Vitals doit se faire sur le déploiement final.
 - À terme refactoriser les fragments HTML historiques en composants React métier et blocs Payload éditables ; ils sont conservés à cette étape afin de ne pas réinventer la DA V4. Les produits, leads, commandes et médias sont déjà administrables. Pages éditoriales et contenus sont versionnés en code, pas encore éditables dans Payload.
 - Parcours d'environnements, PostgreSQL/Supabase, migrations, stockage, Cloudflare, sauvegarde et rollback : [DEPLOYMENT.md](DEPLOYMENT.md). La procédure y décrit les prérequis; aucun staging ni déploiement n'a été validé.
+- Rapports de recette SEO et performance locale : [SEO.md](SEO.md) et [PERFORMANCE.md](PERFORMANCE.md). Les mesures locales ne remplacent pas les validations d'un staging public.

@@ -16,16 +16,20 @@ Next.js 16 App Router + TypeScript (front public, génération statique, routes 
 ## 3. Modèle de données
 | Entité | Rôle | Accès |
 |---|---|---|
-| Users | Authentification des administrateurs | utilisateurs authentifiés |
-| Products | SKU, slug, famille, prix centimes MAD, disponibilité de vente, quantité max, média | lecture produits actifs publique, écriture admin |
+| Users | Comptes nominatifs et rôle (`admin`, `catalogue`, `commerce`) | utilisateurs admin uniquement; contrôle par rôle sur les autres collections |
+| Categories | Taxonomie publiable, slug, description, ordre et disponibilité | lecture des catégories actives, écriture admin |
+| Collections | Sélections éditoriales de produits, slug, description, ordre et disponibilité | lecture des collections actives, écriture admin |
+| Products | SKU, slug, famille, catégorie, collections, prix centimes MAD, disponibilité de vente, quantité max, média | lecture produits actifs publique, écriture admin |
 | Media | Images catalogue et alt | lecture des médias publics, édition admin |
-| Orders | Référence, client, lignes figées, sous-total, livraison confirmée, statut, historique, notes | uniquement admin ; création via API serveur contrôlée |
-| Leads | Demande devis, catalogue, contact, source, contenu, statut et suivi | uniquement admin ; création via API serveur contrôlée |
-Les pages historiques sont intégrées en contenu versionné et statique. Le CMS ne rend pas encore ces pages éditables en blocs ; cette modularisation est une amélioration technique planifiée. Les URL de P1/P2 (inspirations, réalisations, pages conditionnelles et anglais) restent non publiées tant que leurs contenus n'existent pas.
+| Orders | Référence, client, lignes figées, sous-total, livraison confirmée, statut, historique, notes | rôles admin/commerce; création via API serveur contrôlée |
+| Leads | Demande devis, catalogue, contact, source, contenu, statut et suivi | rôles admin/commerce; création via API serveur contrôlée |
+
+Les rôles limitent le moindre privilège : `admin` gère les comptes et toutes les collections; `catalogue` gère produits, catégories, collections et médias; `commerce` lit/traite les commandes et demandes. Les rôles catalogue n'ont pas accès aux dossiers clients, et les rôles commerce ne peuvent pas modifier le catalogue.
+Les pages historiques sont intégrées en contenu versionné et statique. Le CMS ne rend pas encore ces pages éditables en blocs ; cette modularisation est une amélioration technique planifiée. Les URL de P1/P2 (inspirations, réalisations, pages conditionnelles et anglais) restent non publiées tant que leurs contenus n'existent pas. Les catégories et collections actives reliées aux produits alimentent les filtres de la boutique; les relations inactives ne sont pas exposées par l'API boutique.
 
 ## 4. Architecture des routes et SEO
 - 27 pages éditoriales prérendues + vue 404 ; pages commerce boutique et fiches produits dynamiques, panier/checkout/confirmation noindex.
-- Métadonnées tirées du registre route par route, HTML initial complet, liens en URL propres, canonicals après activation du domaine. Sitemap XML sélectif avec routes publiques et fiches produits actives, robots.txt distinct. La fiche concept de bougie pilier reste noindex avant validation. Pages légales, devis et confirmations hors sitemap.
+- Métadonnées tirées du registre route par route, HTML initial complet, liens en URL propres, canonicals après activation du domaine. Sitemap XML sélectif avec routes publiques et fiches produits actives, robots.txt distinct. La fiche concept de bougie pilier reste noindex avant validation. Pages légales, devis et confirmations hors sitemap. Les descriptions de page manquantes ont été comblées pour le plan du site, le panier, le checkout et la confirmation; la référence concept noindex n'en reçoit pas.
 - Organization, BreadcrumbList et Product/Offer selon type de page : ne pas inventer l'availability réelle, les avis ou les coordonnées. Les hiérarchies éditoriales doivent être revues avant lancement.
 - En environnement de développement et staging, SITE_INDEXABLE=false. Le domaine et le statut juridique conditionnent l'activation ; il ne suffit pas de rendre le serveur accessible. Les contenus de pages produits doivent être uniques, réels et correctement renseignés au CMS.
 

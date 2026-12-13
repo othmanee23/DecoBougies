@@ -1,8 +1,8 @@
 # Déco Bougies — persistent execution checklist
 
-Updated: 2026-12-09
+Updated: 2026-12-13
 Branch: `feat/close-project-readiness-gaps`
-Baseline: `main` at `092e1d2` (initial project import); feature changes committed locally as `efa0ad4`.
+Baseline: `main` at `092e1d2` (initial project import); feature changes committed locally as `6af35e5`.
 
 ## Current state
 
@@ -10,7 +10,7 @@ Baseline: `main` at `092e1d2` (initial project import); feature changes committe
 - Confirmed intended origin from the owner-linked browser session: `https://github.com/othmanee23/DecoBougies.git`. GitHub showed this repository empty when checked. The local `origin` now points there.
 - Local `main` exists at baseline `092e1d2`; current work is isolated to `feat/close-project-readiness-gaps`.
 - **BLOCKED: remote bootstrap and PR workflow.** `git push -u origin main` failed with HTTP 400; `git ls-remote origin` could not resolve `github.com` in this environment. Local `gh auth status` reports the `othmanee23` token invalid. The connected GitHub API now confirms `othmanee23/DecoBougies` is empty and grants admin/push permission, but source synchronization through the local git transport remains unavailable. No remote commit, PR, CI run, default-branch change or merge has occurred. Retry `git push -u origin main` and `git push -u origin feat/close-project-readiness-gaps` when DNS and local GitHub credentials are restored, then open a draft PR.
-- Supported Node runtime used for verification: 22.23.5 at `/private/tmp/deco-npm-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin`; system Node 22.12.0 is below the Payload runtime requirement.
+- Supported Node runtime used for verification: 22.23.5 at `~/.npm/_npx/e5e7bdc4f892e393/node_modules/node/bin`; system Node 22.12.0 is below the Payload runtime requirement.
 
 ## P0 — repository baseline and reproducible setup
 
@@ -29,30 +29,33 @@ Baseline: `main` at `092e1d2` (initial project import); feature changes committe
 - [x] Playwright: actual first-admin setup form, logout/login, product create/edit/activation and media upload/alt text in admin, order visibility/status update, lead review, cart add/update/remove/reload/empty/stale-item rejection, checkout validation/persistence, every editorial route and a real 404, three viewport widths, keyboard focus, image alternatives, and local indexing controls.
 - [x] Unit tests 5/5; isolated SQLite integration for trusted price, persistence, idempotency, private access, status history, origin/consent rejection and B2B lead.
 - [x] Production build through Next.js 16's supported Webpack backend; all 34 static paths generated and commerce/admin/API routes traced.
-- [ ] Add browser coverage for product deletion, order history display and lead updates from admin; cover all-route metadata/OG/canonicals and sitemap with approved live content; capture console/network errors and process-restart persistence.
+- [x] Browser coverage now includes product deletion, order history, delivery fee/internal notes, B2B lead status/notes, all intended route titles/descriptions (candidate noindex page is exempt), homepage client errors/first-party 5xx, local sitemap/indexing rules and a separate setup-process → app-process SQLite persistence handoff.
+- [ ] Verify production OG/canonical metadata and the populated sitemap against an approved HTTPS domain/content. Local staging is intentionally `noindex`, so these live-indexing outputs are not enabled.
 - [x] Capture desktop/mobile homepage screenshots; browser verifies hero text color/contrast styling, reduced-motion animation/transition removal, keyboard focus and 390/768/1280px overflow.
-- [ ] Capture accessibility/performance measurements (Lighthouse/lab); screenshots are visual evidence, not a conformance/performance score.
+- [x] Capture a local Chromium lab sample (LCP/CLS/load and event timing) and document the environment and limits in `PERFORMANCE.md`; deployed Lighthouse/field metrics remain pending.
 
 ## P2 — security, data integrity and CMS completeness
 
 - [x] Review API boundaries and private collection access; isolated tests cover order/lead submission controls and admin-only order reads.
 - [x] Isolated integration verifies invalid status transitions, immutable historic prices/lines, delivery amount and internal notes, lead persistence/admin updates, and private lead/order access.
-- [ ] Add/edit categories, product collections, editorial pages/articles, navigation and site settings/SEO globals as needed; keep content unpublished until approved.
-- [ ] Complete admin filters/search and UI editing coverage for order transitions, delivery fee/internal notes and lead status workflows.
+- [x] Add admin-managed active/inactive categories and collections, assign them to products, and filter the public catalogue by active categories/collections. Verified in admin E2E and isolated access integration.
+- [x] Replace authenticated-user-wide access with `admin`, `catalogue` and `commerce` roles; only admins manage user accounts, catalogue staff cannot read customer records, and commerce staff cannot edit products. Role boundaries are covered by isolated SQLite tests.
+- [ ] Add editorial pages/articles, navigation and site settings/SEO globals as needed; keep content unpublished until approved.
+- [x] Verify admin order status, delivery fee/internal notes and history; verify admin lead status/notes. Payload lists expose their built-in search/filter controls, but date/status filter scenarios remain untested.
 - [ ] Replace process-local rate limiting with shared deployment-appropriate protection when deployment provider is chosen; retain local limits and document their scope.
-- [ ] Review privacy retention, safe errors, input sanitization, duplicate leads, user roles, reset flows and secret exposure with isolated tests.
+- [ ] Review privacy retention, safe errors, input sanitization, duplicate leads, password-reset/email delivery flows and secret exposure with isolated tests. Role isolation and duplicate order submission are covered; retention/legal facts and actual email delivery remain open.
 - [ ] Resolve remaining npm audit advisories when upstream offers compatible Payload/Drizzle fixes. Current audit after compatible DOMPurify override: 9 findings (6 moderate, 3 high; 0 critical). The npm suggested fix for `happy-dom`/Lexical requires a breaking Payload rich-text downgrade to 3.78.0; no forced downgrade applied. Drizzle/esbuild findings currently have no fix available.
 
 ## P3 — SEO, accessibility, responsive quality and performance
 
-- [ ] Review every published route's unique metadata, H1, semantics, canonical/OG, structured data applicability, internal links and indexability.
-- [ ] Verify robots and selective sitemap, including noindex for checkout/receipt/admin/internal and staging/local.
+- [x] Review route metadata/indexability, structured-data conditions, robots and selective sitemap behavior; local checks cover route titles/descriptions, 404, staging noindex and empty sitemap. Details and deployment gaps are recorded in `SEO.md`.
+- [ ] Verify populated sitemap, canonicals and Open Graph on an approved public HTTPS deployment.
 - [ ] Inspect approved V4 identity, images, responsive layouts at mobile/tablet/desktop, reduced motion, layout shifts, focus and contrast.
-- [ ] Run representative Lighthouse/lab measurements and report environment/results; do not describe targets as measured results.
+- [x] Run representative local lab measurement and report environment/results; Lighthouse and field metrics remain blocked on approved staging/production infrastructure.
 
 ## P4 — database, media, deployment and operations
 
-- [ ] Verify current Payload/Supabase PostgreSQL compatibility and implement reviewed/versioned migrations.
+- [ ] Verify current Payload/Supabase PostgreSQL compatibility and implement reviewed/versioned migrations. Fresh-schema and incremental role migrations are generated and reviewed; they still require execution on authorized isolated PostgreSQL.
 - [ ] Test migrations, persistence, media storage and production-like behavior on isolated PostgreSQL/Supabase staging.
 - [ ] Choose and validate durable media storage; local media filesystem is current implementation.
 - [ ] Document production/staging secrets, backups/restore, migration rollback, health checks, logs, cache/privacy, deploy and recovery procedure.
@@ -67,4 +70,4 @@ Baseline: `main` at `092e1d2` (initial project import); feature changes committe
 ## Work log
 
 - 2026-12-09: Clean install from `package-lock.json` succeeded on Node 22.23.5. Setup preserved `.env`; demo seed was idempotent. Lint passed with 16 non-blocking warnings; typecheck passed; unit tests 5/5; isolated SQLite integration passed; Playwright 6/6 passed and now covers first-user setup, product edit/activation, order status edit, upload, lead/order admin, reduced motion and visual responsive checks; Next.js Webpack production build passed. Desktop screenshot was inspected and confirmed the hero heading/paragraph/CTA are readable against the dark overlay. Default Turbopack build remained silent in compilation beyond a minute on two attempts and was interrupted; `npm run build` uses Webpack and passes. `npm audit` returned 9 remaining findings after DOMPurify was overridden to 3.5.1. Full details and commands are in `TESTS.md`.
-- 2026-12-09: Feature branch commit `efa0ad4` contains the verified local implementation. Clean install from `package-lock.json` succeeded on Node 22.23.5. Setup preserved `.env`; demo seed was idempotent. Lint passed with 16 non-blocking warnings; typecheck passed; unit tests 5/5; isolated SQLite integration passed; Playwright 6/6 passed and covers first-user setup, product edit/activation, order status edit, upload, lead/order admin, reduced motion and visual responsive checks; Next.js Webpack production build passed. Desktop screenshot was inspected and confirmed the hero heading/paragraph/CTA are readable against the dark overlay. Default Turbopack build remained silent in compilation beyond a minute on two attempts and was interrupted; `npm run build` uses Webpack and passes. `npm audit` returned 9 remaining findings after DOMPurify was overridden to 3.5.1. GitHub's API confirmed the empty remote and admin permission, but local Git DNS/auth still prevents pushing; no PR/remote CI/merge exists. Full details and commands are in `TESTS.md`.
+- 2026-12-13: Added active/inactive CMS categories and collections, product relationships and shop filters; completed order/lead/product admin browser flows, route metadata and local indexing checks; added SEO/performance reports and local performance sampling; and replaced blanket authenticated access with admin/catalogue/commerce roles. Playwright passed 8/8 under supported Node 22.23.5. Current Webpack production build passed and generated all 34 static paths. Lint passed with 0 errors/16 legacy warnings; unit tests passed 5/5; typecheck and isolated SQLite role/taxonomy integration passed. Two local Chromium development-server samples recorded LCP 72/80 ms, CLS 0.0000, DCL 41.8/43.2 ms and load 116/115.2 ms at 1280×800; neither is production/Lighthouse field data. Initial and incremental PostgreSQL migrations have been generated/reviewed but not applied. Local implementation is verified; changes await commit. GitHub API still sees an empty repository; local push attempts fail HTTP 400, so no PR/CI/merge exists.
