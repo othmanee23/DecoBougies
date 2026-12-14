@@ -2,7 +2,7 @@
 
 Updated: 2026-12-14
 Branch: `feat/close-project-readiness-gaps`
-Baseline: `main` at `092e1d2` (initial project import); verified feature commits include `6af35e5`, `7bdb6be`, `7e51d11`, `e04bd66`, `3a05a6e`, `db322cb`, `1a3d664` and `33e7a21`; the current SiteSettings work is not yet committed.
+Baseline: `main` at `092e1d2` (initial project import); verified feature commits include `6af35e5`, `7bdb6be`, `7e51d11`, `e04bd66`, `3a05a6e`, `db322cb`, `1a3d664`, `33e7a21` and `1d6adad` (CMS-managed SiteSettings).
 
 ## Current state
 
