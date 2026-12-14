@@ -1,15 +1,15 @@
 # Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-14
-Branch: `feat/close-project-readiness-gaps`
-Baseline: `main` at `092e1d2` (initial project import); latest pushed feature head `ce4fbc8` (verification record). Latest code/test commit `533db50` and documentation head `ce4fbc8` both pass all GitHub quality gates (runs `49303813559` and `49305011686`).
+Branch: `docs/record-project-merge-and-blockers` (follow-up checklist update)
+Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
 
 - The source archive has been imported at the repository root. The supplied `AGENTS.md` is followed and included in the project.
 - Confirmed intended origin from the owner-linked browser session: `https://github.com/othmanee23/DecoBougies.git`. GitHub showed this repository empty when checked. The local `origin` now points there.
-- Local `main` exists at baseline `092e1d2`; current work is isolated to `feat/close-project-readiness-gaps`.
-- The initial bootstrap is now pushed: `main` is at baseline `092e1d2`, `feat/close-project-readiness-gaps` is pushed, and GitHub's default branch is `main`. Open draft PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) targets `main`. Browser submission was used after the GitHub PR API returned 403; the draft PR remains open while CI and remaining acceptance work are addressed. A previous transient feature push failure was recovered with HTTP/1.1 and a larger git post buffer.
+- Local `main` was fast-forwarded from origin to merged commit `7a389a7`; the current follow-up documentation uses a separate `docs/` branch.
+- The initial bootstrap established GitHub default branch `main`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) was marked ready after green CI and merged. GitHub merge commit: `7a389a7`. The PR description records verification, rollback and remaining external prerequisites. The CI workflow runs quality checks only; it does not deploy production.
 - Security head `1ffcc73` adds login throttling, runtime production environment checks and a fail-closed production email adapter. Its first CI run `49302395921` passed install, lint, typecheck, unit and SQLite integration, but the all-routes browser sweep exceeded the fixed 30-second Playwright timeout on Linux (33.6 seconds). Increased that test's timeout to 90 seconds; follow-up commit `533db50` passed complete workflow `49303813559`, and the documentation head `ce4fbc8` passed complete workflow `49305011686` (8/8 Playwright, production build, all earlier checks). SiteSettings and legacy-page snapshots refresh after admin edits within the same process. Multi-instance invalidation remains an explicit staging check.
 - Supported Node runtime used for verification: 22.23.5 at `~/.npm/_npx/e5e7bdc4f892e393/node_modules/node/bin`; system Node 22.12.0 is below the Payload runtime requirement.
 
@@ -21,7 +21,7 @@ Baseline: `main` at `092e1d2` (initial project import); latest pushed feature he
 - [x] Update Next.js to 16.5.1, supported by Payload 3.95; document Payload's supported Node engine range; pin Turbopack root to this project.
 - [x] Clean `npm ci` from lockfile under Node 22.23.5; `setup:local` kept existing `.env` intact; idempotent seed retained four fictional demo SKUs.
 - [x] Add GitHub Actions workflow for install, setup/seed, lint, typecheck, unit/integration/E2E tests and production build.
-- [x] Push baseline `main`, set remote default branch, push feature branch and create draft PR #1; CI rerun follows the latest corrections.
+- [x] Push baseline `main`, set remote default branch, push feature branch and create draft PR #1; all checks passed on the latest PR head, and PR #1 merged as `7a389a7`.
 
 ## P1 — application journeys and regression coverage
 
@@ -31,7 +31,7 @@ Baseline: `main` at `092e1d2` (initial project import); latest pushed feature he
 - [x] Unit tests 5/5; isolated SQLite integration for trusted price, persistence, idempotency, private access, status history, origin/consent rejection and B2B lead.
 - [x] Production build through Next.js 16's supported Webpack backend; all 34 static paths generated and commerce/admin/API routes traced.
 - [x] Browser coverage now includes product deletion, order history, delivery fee/internal notes, B2B lead status/notes, all intended route titles/descriptions (candidate noindex page is exempt), homepage client errors/first-party 5xx, local sitemap/indexing rules and a separate setup-process → app-process SQLite persistence handoff. Every public route is checked for horizontal overflow at 390/768/1280px.
-- [ ] Verify production OG/canonical metadata and the populated sitemap against an approved HTTPS domain/content. Local staging is intentionally `noindex`, so these live-indexing outputs are not enabled.
+- [ ] BLOCKED — verify production OG/canonical metadata and the populated sitemap against the approved HTTPS domain/content. Local staging is intentionally `noindex`; no domain or approved production content was supplied.
 - [x] Capture desktop/mobile homepage screenshots; browser verifies hero text color/contrast styling, reduced-motion animation/transition removal, keyboard focus and 390/768/1280px overflow. Every public route is also checked at 390/768/1280px for horizontal overflow.
 - [x] Capture a local Chromium lab sample (LCP/CLS/load and event timing) and document the environment and limits in `PERFORMANCE.md`; deployed Lighthouse/field metrics remain pending.
 
@@ -49,32 +49,33 @@ Baseline: `main` at `092e1d2` (initial project import); latest pushed feature he
 - [ ] BLOCKED — choose/configure a transactional email provider before enabling password-reset delivery; production currently fails closed. Local development still uses Payload's console adapter.
 - [ ] BLOCKED — owner/legal retention and deletion period for customer orders and B2B leads is not provided. Records are not deleted automatically; establish approved policy before production collection.
 - [ ] BLOCKED — replace process-local rate limiting with shared deployment-appropriate protection after the hosting/proxy is chosen; current process-local limit is insufficient across multiple instances.
-- [ ] Resolve remaining npm audit advisories when upstream offers compatible Payload/Drizzle fixes. Last successful audit after compatible DOMPurify override: 9 findings (6 moderate, 3 high; 0 critical). The npm suggested fix for `happy-dom`/Lexical requires a breaking Payload rich-text downgrade to 3.78.0; no forced downgrade applied. Drizzle/esbuild findings had no fix available. Recheck is currently externally blocked: `npm audit --json` failed with `ENOTFOUND registry.npmjs.org`.
+- [ ] BLOCKED — resolve remaining npm audit advisories after npm registry DNS/network is available and compatible upstream fixes can be checked. Last successful audit after compatible DOMPurify override: 9 findings (6 moderate, 3 high; 0 critical). The suggested `happy-dom`/Lexical fix would force a breaking Payload downgrade to 3.78.0; Drizzle/esbuild had no fix. Recheck failed with `ENOTFOUND registry.npmjs.org`.
 
 ## P3 — SEO, accessibility, responsive quality and performance
 
 - [x] Review route metadata/indexability, structured-data conditions, robots and selective sitemap behavior; local checks cover route titles/descriptions, 404, staging noindex and empty sitemap. Details and deployment gaps are recorded in `SEO.md`.
-- [ ] Verify populated sitemap, canonicals and Open Graph on an approved public HTTPS deployment.
-- [ ] Inspect approved V4 identity, images, responsive layouts at mobile/tablet/desktop, reduced motion, layout shifts, focus and contrast.
+- [ ] BLOCKED — verify populated sitemap, canonicals and Open Graph on an approved public HTTPS deployment; no approved domain/content is available.
+- [x] Inspect approved V4 identity, images, responsive layouts at mobile/tablet/desktop, reduced motion, layout shifts, focus and contrast through local screenshots, route sweeps and browser checks; deployed performance/field measurements remain blocked.
 - [x] Run representative local lab measurement and report environment/results; Lighthouse and field metrics remain blocked on approved staging/production infrastructure.
 - [x] Migrate approved V4 page bodies from `pages.json` into validated, admin-editable CMS blocks while preserving layout and source-provided content; no page body was fabricated or published as new copy. All public routes passed browser console checks and mobile/tablet/desktop width checks.
 
 ## P4 — database, media, deployment and operations
 
-- [ ] Verify current Payload/Supabase PostgreSQL compatibility and implement reviewed/versioned migrations. Fresh-schema, role, lead-idempotency, Articles and SiteSettings migrations are generated and reviewed; they still require execution on authorized isolated PostgreSQL.
-- [ ] Test migrations, persistence, media storage and production-like behavior on isolated PostgreSQL/Supabase staging.
-- [ ] Choose and validate durable media storage; local media filesystem is current implementation.
-- [ ] Document production/staging secrets, backups/restore, migration rollback, health checks, logs, cache/privacy, deploy and recovery procedure.
-- [ ] Confirm Node host and Cloudflare integration against actual capabilities. Do not provision paid service, change DNS, run production migrations, deploy, or enable indexing without the actual domain/business facts and owner authorization.
+- [ ] BLOCKED — execute and verify the seven reviewed Payload/PostgreSQL migrations on authorized isolated PostgreSQL/Supabase staging; SQLite does not verify PostgreSQL runtime compatibility.
+- [ ] BLOCKED — verify migrations, persistence and production-like behavior on isolated PostgreSQL/Supabase staging; requires the project and credentials.
+- [ ] BLOCKED — select/validate durable media storage; only local filesystem storage exists and no storage account/provider was supplied.
+- [x] Document production/staging secrets, migration steps/rollback, backups/recovery, health checks, logs, cache/privacy and deployment procedure in `DEPLOYMENT.md`; actual backups/restore and provider deployment remain unverified.
+- [ ] BLOCKED — select and test Node hosting, durable storage and Cloudflare integration against actual accounts/domain. No paid service or live DNS has been changed.
 
 ## External prerequisites (do not invent)
 
-- PostgreSQL/Supabase staging project and credentials; storage account/provider; approved hosting target and domain; production secret management.
-- Real product facts/SKUs/prices/availability, delivery and payment policies, business identity, contact details, legal/privacy/CNDP review, approved public content and image rights.
-- Valid GitHub authentication/network for `othmanee23/DecoBougies`, branch protection/default-branch permissions, and confirmation of deployment-on-merge behavior.
+- Transactional email provider; owner/legal data retention and deletion policy; approved HTTPS domain/content, actual business/catalogue/delivery/legal facts.
+- Authorized isolated PostgreSQL/Supabase staging project, credentials, hosting/storage accounts and Cloudflare domain access.
+- Recovered npm registry DNS/network to re-evaluate current dependency advisories.
 
 ## Work log
 
+- 2026-12-14: Implementation PR #1 was marked ready after all checks passed, its description was updated, and GitHub merged it to `main` as `7a389a7`. Local `main` fast-forwarded to this merge and was clean. The GitHub Actions workflow contains quality gates only; no production deployment was triggered. All locally verifiable work is merged. Remaining blockers are PostgreSQL/Supabase and durable storage access, email-provider choice, owner/legal retention and business/domain facts, production indexing, Cloudflare/hosting accounts, and npm registry DNS.
 - 2026-12-09: Clean install from `package-lock.json` succeeded on Node 22.23.5. Setup preserved `.env`; demo seed was idempotent. Lint passed with 16 non-blocking warnings; typecheck passed; unit tests 5/5; isolated SQLite integration passed; Playwright 6/6 passed and now covers first-user setup, product edit/activation, order status edit, upload, lead/order admin, reduced motion and visual responsive checks; Next.js Webpack production build passed. Desktop screenshot was inspected and confirmed the hero heading/paragraph/CTA are readable against the dark overlay. Default Turbopack build remained silent in compilation beyond a minute on two attempts and was interrupted; `npm run build` uses Webpack and passes. `npm audit` returned 9 remaining findings after DOMPurify was overridden to 3.5.1. Full details and commands are in `TESTS.md`.
 - 2026-12-13: Added active/inactive CMS categories and collections, product relationships and shop filters; completed order/lead/product admin browser flows, route metadata and local indexing checks; added SEO/performance reports and local performance sampling; and replaced blanket authenticated access with admin/catalogue/commerce roles. Playwright passed 8/8 under supported Node 22.23.5. The Webpack production build generated all 34 static paths. Lint passed with 0 errors/16 legacy warnings; unit tests passed 5/5; typecheck and isolated SQLite role/taxonomy integration passed. Four local Chromium development-server samples recorded LCP 72/80/72/72 ms, CLS 0.0000, DCL 41.8/43.2/44.2/42.9 ms and load 116/115.2/116.7/117.3 ms at 1280×800; none is production/Lighthouse field data. Four PostgreSQL migrations for initial schema, roles, lead idempotency and Articles have been generated/reviewed but not applied. Catalogue/security changes committed as `7bdb6be` and `7e51d11`; B2B retry protection passed typecheck, lint (0 errors/16 warnings), unit (5/5), isolated integration, Playwright (8/8) and production build, committed as `e04bd66`. The draft/published journal collection and routes passed typecheck, isolated DB publication/access checks, browser lifecycle/metadata checks (8/8), lint (0 errors/16 warnings), unit (5/5), integration and production build (34 static paths plus `/journal` routes), committed as `3a05a6e`. Commerce-role order search by reference/status/date range passes integration queries; Playwright now verifies the real Payload reference filter removes a nonmatching order and restores the matching result. GitHub API still sees an empty repository; pushing baseline and feature again failed with HTTP 400, so no PR/CI/merge exists.
 
