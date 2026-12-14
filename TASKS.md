@@ -2,7 +2,7 @@
 
 Updated: 2026-12-14
 Branch: `feat/close-project-readiness-gaps`
-Baseline: `main` at `092e1d2` (initial project import); verified feature commits include `6af35e5`, `7bdb6be`, `7e51d11`, `e04bd66`, `3a05a6e`, `db322cb`, `1a3d664`, `33e7a21` and `1d6adad` (CMS-managed SiteSettings).
+Baseline: `main` at `092e1d2` (initial project import); verified feature commits include `6af35e5`, `7bdb6be`, `7e51d11`, `e04bd66`, `3a05a6e`, `db322cb`, `1a3d664`, `33e7a21`, `1d6adad` (CMS-managed SiteSettings) and `27ced91` (verification record).
 
 ## Current state
 
@@ -42,7 +42,7 @@ Baseline: `main` at `092e1d2` (initial project import); verified feature commits
 - [x] Replace authenticated-user-wide access with `admin`, `catalogue` and `commerce` roles; only admins manage user accounts, catalogue staff cannot read customer records, and commerce staff cannot edit products. Role boundaries are covered by isolated SQLite tests.
 - [x] Add an admin-managed article collection, public journal list/detail routes, draft/future-date access guards, article metadata and indexable sitemap entries; verified with isolated DB and browser tests. No article content is seeded.
 - [x] Add admin-managed SiteSettings for legacy/shop navigation, footer links, brand tagline and default SEO title/description; admin UI, persistence, access control and public rendering pass browser/integration verification. Public site routes render on request so saved CMS settings appear immediately. Legacy V4 page bodies remain in `pages.json` and still need conversion to safe editable CMS blocks.
-- [x] Verify admin order status, delivery fee/internal notes and history; verify admin lead status/notes. Isolated SQLite verifies commerce-role order queries by reference, status and date range; the real admin browser suite verifies order visibility and detail editing. Direct clicking through the generic Payload filter builder is not yet automated.
+- [x] Verify admin order status, delivery fee/internal notes and history; verify admin lead status/notes. Isolated SQLite verifies commerce-role order queries by reference, status and date range; the real admin browser suite verifies reference filtering and order detail editing.
 - [ ] Replace process-local rate limiting with shared deployment-appropriate protection when deployment provider is chosen; retain local limits and document their scope.
 - [ ] Review privacy retention, safe errors, input sanitization, password-reset/email delivery flows and secret exposure with isolated tests. Role isolation and duplicate order/lead submissions are covered in isolated tests; retention/legal facts and actual email delivery remain open.
 - [ ] Resolve remaining npm audit advisories when upstream offers compatible Payload/Drizzle fixes. Current audit after compatible DOMPurify override: 9 findings (6 moderate, 3 high; 0 critical). The npm suggested fix for `happy-dom`/Lexical requires a breaking Payload rich-text downgrade to 3.78.0; no forced downgrade applied. Drizzle/esbuild findings currently have no fix available.
