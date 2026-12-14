@@ -2,7 +2,7 @@
 
 Updated: 2026-12-14
 Branch: `feat/close-project-readiness-gaps`
-Baseline: `main` at `092e1d2` (initial project import); latest pushed feature head `533db50`. GitHub Actions run `49303813559` passed all quality gates.
+Baseline: `main` at `092e1d2` (initial project import); latest pushed feature head `ce4fbc8` (verification record). Latest code/test commit `533db50` and documentation head `ce4fbc8` both pass all GitHub quality gates (runs `49303813559` and `49305011686`).
 
 ## Current state
 
@@ -10,7 +10,7 @@ Baseline: `main` at `092e1d2` (initial project import); latest pushed feature he
 - Confirmed intended origin from the owner-linked browser session: `https://github.com/othmanee23/DecoBougies.git`. GitHub showed this repository empty when checked. The local `origin` now points there.
 - Local `main` exists at baseline `092e1d2`; current work is isolated to `feat/close-project-readiness-gaps`.
 - The initial bootstrap is now pushed: `main` is at baseline `092e1d2`, `feat/close-project-readiness-gaps` is pushed, and GitHub's default branch is `main`. Open draft PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) targets `main`. Browser submission was used after the GitHub PR API returned 403; the draft PR remains open while CI and remaining acceptance work are addressed. A previous transient feature push failure was recovered with HTTP/1.1 and a larger git post buffer.
-- Security head `1ffcc73` adds login throttling, runtime production environment checks and a fail-closed production email adapter. Its first CI run `49302395921` passed install, lint, typecheck, unit and SQLite integration, but the all-routes browser sweep exceeded the fixed 30-second Playwright timeout on Linux (33.6 seconds). Increased that test's timeout to 90 seconds; follow-up commit `533db50` passes the complete GitHub workflow `49303813559` (8/8 Playwright, production build, all earlier checks). SiteSettings and legacy-page snapshots refresh after admin edits within the same process. Multi-instance invalidation remains an explicit staging check.
+- Security head `1ffcc73` adds login throttling, runtime production environment checks and a fail-closed production email adapter. Its first CI run `49302395921` passed install, lint, typecheck, unit and SQLite integration, but the all-routes browser sweep exceeded the fixed 30-second Playwright timeout on Linux (33.6 seconds). Increased that test's timeout to 90 seconds; follow-up commit `533db50` passed complete workflow `49303813559`, and the documentation head `ce4fbc8` passed complete workflow `49305011686` (8/8 Playwright, production build, all earlier checks). SiteSettings and legacy-page snapshots refresh after admin edits within the same process. Multi-instance invalidation remains an explicit staging check.
 - Supported Node runtime used for verification: 22.23.5 at `~/.npm/_npx/e5e7bdc4f892e393/node_modules/node/bin`; system Node 22.12.0 is below the Payload runtime requirement.
 
 ## P0 — repository baseline and reproducible setup
