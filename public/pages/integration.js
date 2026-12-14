@@ -11,7 +11,7 @@
  const quoteStep=form.querySelector('[data-step="2"]')
  ;(quoteStep||form).append(consent)
  const result=d.createElement('p');result.className='db-lead-result';result.setAttribute('role','status');result.hidden=true;form.append(result)
- let pending=false
+ let pending=false,activeRequestId='',activePayload=''
  form.addEventListener('submit',async e=>{
    e.preventDefault();e.stopImmediatePropagation();if(pending)return
    if(!form.checkValidity()){form.reportValidity();return}
@@ -28,13 +28,14 @@
    const name=details.person||details.name||details.nom||''
    const body={kind,name,company:details.company||'',email:details.email||'',phone:details.phone||'',source:location.pathname,consent:cb.checked,details}
    for(const k of ['person','name','nom','company','email','phone'])delete details[k]
+   const signature=JSON.stringify(body);if(signature!==activePayload){activePayload=signature;activeRequestId=crypto.randomUUID()}body.requestId=activeRequestId
    result.hidden=false;result.textContent='Envoi en cours…';pending=true
    const buttons=[...form.querySelectorAll('button[type="submit"]')];buttons.forEach(b=>b.disabled=true)
    try{
     const response=await fetch('/api/store/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     const out=await response.json();if(!response.ok)throw new Error(out.error||'Envoi impossible.')
-    form.reset();result.textContent='Votre demande a bien été reçue. Référence : '+out.reference
-    if(kind==='quote'){sessionStorage.setItem('deco-lead-receipt',out.reference);location.assign('/merci')}
+    form.reset();activeRequestId='';activePayload='';result.textContent='Votre demande a bien été reçue. Référence : '+out.reference
+    if(kind==='quote'){sessionStorage.setItem('deco-lead-receipt',out.reference);const link=d.createElement('a');link.href='/merci';link.hidden=true;d.body.append(link);link.click();link.remove()}
    }catch(err){result.textContent=err instanceof Error?err.message:'Envoi impossible.'}
    finally{pending=false;buttons.forEach(b=>b.disabled=false)}
  },true)

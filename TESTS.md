@@ -1,12 +1,66 @@
-# Vérifications effectuées
+# QA and verification record
 
-- Build Next.js complet : réussi. 27 pages éditoriales prérendues, boutique et fiches produits dynamiques, pages panier/checkout/confirmation, API et admin.
-- TypeScript : réussi après ajout du script de seed.
-- Tests unitaires : 5/5 (téléphone, validation et consentement, prix serveur, disponibilité, statut et WhatsApp).
-- Test d'intégration avec SQLite jetable : réussi (commande enregistrée, prix recalculé, idempotence, accès privé, historique, refus sans consentement/origine non valide, lead B2B).
-- Réponses HTTP contrôlées : accueil, produits, page hôtels/riads, contact, boutique, panier, checkout, admin, robots.txt et sitemap.xml en 200 ; chemin inconnu en 404 avec la page V4.
-- Liens internes et fragments des 28 maquettes vérifiés statiquement ; aucun lien manquant parmi les routes intégrées.
-- Seed de quatre produits de démonstration avec média : réussi.
-- Restent à tester visuellement et interactivement dans de vrais navigateurs (mobile et desktop), notamment la manipulation du panier, du checkout et du dashboard dans le navigateur ; les tests métier et HTTP ne remplacent pas cette recette. PostgreSQL et les performances sur un hébergement réel restent à valider.
+Updated: 2026-12-14
 
-Les données de test, bases SQLite et secrets ne sont pas livrés dans l'archive ; ils sont générés localement.
+## Environment
+
+- macOS workspace; Next.js 16.5.1, Payload 3.95.0, SQLite isolated databases, Playwright Chromium 159.0.8154.6.
+- Payload requires Node `^22.23.5 || ^24.22.3 || >=26.13.1`. System Node 22.12.0 does not satisfy this; verified commands were run with cached Node 22.23.5 from `~/.npm/_npx/.../node_modules/node/bin` and did not change system Node.
+- `npm ci` completed from the checked-in lockfile. It reports nine current npm audit findings after a compatible DOMPurify override: six moderate, three high, zero critical. The suggested Payload downgrade is major/breaking and was not applied; see `TASKS.md`.
+- CI runs from `.github/workflows/quality.yml` on pushes to `main` and on pull requests targeting `main`. Draft PR #1 head `d638bbe` passed both GitHub Actions runs, including Linux Playwright (8/8) and the production build. The new Payload `afterChange` hook refreshes the process-shared SiteSettings snapshot; multi-instance invalidation still needs staging validation. Playwright traces upload when the browser job fails.
+
+## Passed checks
+
+- Clean install: `npm ci` under a Node release supported by the package `engines` field.
+- Local setup: `npm run setup:local` reported an existing `.env` and made no changes. `npm run seed:local` kept all four fictional demo products unchanged, confirming idempotence.
+- `npm run lint` — passed, zero errors and 16 warnings (legacy page-script expressions and existing CSS/image patterns). Warnings are listed, not suppressed.
+- `npm run typecheck` — passed after the article-query and settings snapshot fixes.
+- `npm test` — latest security slice passed 11/11 tests, including sanitized CMS content, production DB/secret/HTTPS validation and production email failure without token leakage. Earlier milestone counts are historical.
+- Isolated SQLite integration — passed. It covered trusted server-side pricing, order persistence, duplicate order and lead request idempotency, admin/catalogue/commerce role boundaries, active taxonomy relationships, private order/lead access, status/history updates, commerce-role reference/status/date range queries, origin/consent rejection, and a distinct B2B lead. It removes and recreates only its guarded `integration-test` database before each run. Command:
+  ```bash
+  DATABASE_URL=file:./integration-test.db DB_DRIVER=sqlite \
+    PAYLOAD_SECRET=<ephemeral-test-secret> SITE_URL=http://localhost:3000 \
+    ENABLE_ORDERS=true ENABLE_LEADS=true NODE_ENV=development \
+    npm run test:integration
+  ```
+- `npm run test:e2e` — passed, 8/8 tests under `CI=true` with a fresh server and isolated local app. It creates the first admin account through Payload's setup form, verifies password login in a fresh browser context, creates/edits/deletes a product, creates active categories/collections, assigns them to products and verifies shop filters, uploads media with alt text, manages a draft and published journal article with public metadata, filters orders by a deliberately nonexistent then actual reference through Payload’s filter builder, edits SiteSettings in Payload admin and verifies public-global API data plus server-rendered legacy/shop navigation and footer; updates order status/fees/notes/history and a B2B lead, and covers cart add/update/remove/reload/empty/stale-item rejection, checkout validation and persisted confirmation. Setup creates and closes a Payload process before the web app starts; the app then reads those products from the same SQLite file. It visits every editorial route in `pages.json` and commerce route, checks real HTTP 404s, unique document titles and horizontal overflow at 390/768/1280px for each route, non-empty descriptions for published/indexable routes (except the intentionally noindex reference page), browser console errors and first-party 5xx responses, sitemap/robots/local noindex, image alternatives, keyboard focus and reduced-motion styles.
+- Manual browser spot check — homepage, seeded shop/cart/checkout/receipt, B2B success and admin first-user screen rendered. No real customer details or actual WhatsApp sends. The Playwright suite submits first-user setup only on its isolated test database.
+- `ALLOW_LOCAL_SQLITE=true npm run build` — passed using Next.js 16's Webpack backend. The latest route table confirms the shared public route group is dynamic, as required for immediate CMS global updates; internal static page generation completed without errors.
+- Local Chromium lab sample (Next development server, 1280×800, HeadlessChrome 159): latest sample LCP 68 ms, CLS 0.000, DCL 40.8 ms, load 112.2 ms; previous samples recorded LCP 72/80/72/72 ms. None observed an event at/above the 16 ms threshold. These are local synthetic samples, not Lighthouse, INP or production/field data. `tests/e2e/performance.spec.ts` attaches the JSON sample to its Playwright result.
+
+## Build backend note
+
+Next.js 16 defaults to Turbopack. With this project and Payload's `withPayload` configuration, two default Turbopack production-build attempts remained silent during optimized compilation for more than a minute. The documented `next build --webpack` option compiled and completed. The package build script now selects Webpack to make the verified CI/local build path deterministic. Development server and Playwright continue to use their normal configured bundler.
+
+## Still unverified or blocked
+
+- GitHub bootstrap, feature push and draft PR #1 are complete. Both CI runs on head `d638bbe` passed install/setup, lint, typecheck, unit tests, SQLite integration, Playwright 8/8 and production build. No merge has occurred. PostgreSQL/Supabase staging, multi-instance cache invalidation, durable media, public-domain metadata, and approved business/legal content remain unverified or externally blocked.
+- Production OG/canonical metadata and populated sitemap remain unverified because staging is intentionally non-indexable and there is no approved HTTPS host/content. The test suite verifies local noindex behavior instead.
+- PostgreSQL migrations now exist for initial schema, user roles, lead idempotency, Articles and SiteSettings, but no PostgreSQL/Supabase staging service or credentials are available; SQLite results do not verify PostgreSQL migration execution/runtime or durable media.
+- A PostgreSQL migration for `legacy-pages` and its editable V4 blocks is included, but Payload's migration generator cannot run against the configured SQLite `.env` while historical migration snapshots describe PostgreSQL; migration execution remains unverified until isolated Postgres staging is available. `npm run import:pages` is create-only and loads approved source HTML after schema migration.
+- Latest source verification on 2026-12-14, after security hardening: `npm run typecheck` passed; `npm run lint` passed with 0 errors and 16 existing warnings; `npm test` passed 11/11; isolated SQLite `npm run test:integration` passed with a disposable `integration-test.db`; `CI=true npm run test:e2e` passed 8/8, including B2C/B2B flows, admin and route checks; `ALLOW_LOCAL_SQLITE=true npm run build` passed and generated 31 static paths. Playwright's latest local lab sample was LCP 88 ms and CLS 0.000 (synthetic localhost only). Browser execution emitted known React destination-stream cancellation errors on interrupted transitions; assertions passed. The SQLite integration emits Payload's development warning that its default email adapter writes to console; production uses the new rejecting adapter until an email provider is configured. PostgreSQL migration execution, multi-process cache invalidation, real email delivery and production providers remain unverified.
+- CI follow-up: run `49302395921` passed install, setup/seed, lint, typecheck, unit and integration steps, then failed only because the all-public-routes sweep took 33.6 seconds against Playwright's 30-second default on Linux. The test now has a 90-second timeout for cold route compilation. Full local rerun passed 8/8 in 55.1 seconds. Follow-up run `49303813559` on `533db50` passed every step: Playwright 8/8 in 2.6 minutes and production build passed. CI's localhost lab sample was LCP 536 ms, CLS 0.000 on Linux HeadlessChrome 159; this is lab-only data and not comparable to real-user metrics.
+- Performance/Lighthouse numbers, legal/business content, actual catalog facts, delivery/payment rules, final domain, production deployment and indexing are intentionally unverified. No production services were changed.
+- Browser and test databases use fictional names/details and are separate from the local demo database. Never point seed or tests at PostgreSQL or production.
+
+## Reproducible local checks
+
+Use a supported Node release from the `engines` field, then:
+
+```bash
+npm ci
+npm run setup:local
+npm run seed:local
+npm run lint
+npm run typecheck
+npm test
+DATABASE_URL=file:./integration-test.db DB_DRIVER=sqlite \
+  PAYLOAD_SECRET="$(openssl rand -hex 32)" SITE_URL=http://localhost:3000 \
+  ENABLE_ORDERS=true ENABLE_LEADS=true NODE_ENV=development \
+  npm run test:integration
+npx playwright install chromium
+npm run test:e2e
+ALLOW_LOCAL_SQLITE=true npm run build
+```
+
+The browser suite binds its isolated test server to `127.0.0.1:3000` (the repository sandbox does not permit wildcard host binding) and creates its dedicated SQLite database in the OS temp directory. It exercises the real Payload admin UI for first-user setup/login, product CRUD, taxonomy and relationships, order status/history/fees/notes, lead management and media upload. The responsive homepage test saves `test-results/home-desktop.png` and `test-results/home-mobile.png`; those generated artifacts are ignored by Git. It checks hero contrast, keyboard focus, image alternatives, reduced-motion styles and horizontal overflow at 390, 768 and 1280 pixels. On 2026-12-14 the full suite passed 8/8 under Node 22.23.5, including admin SiteSettings persistence/rendering, route widths, browser console/first-party 5xx checks and lab metrics. Latest local synthetic sample: LCP 88 ms, CLS 0.000; this is not field data. Typecheck, 11 unit tests, lint (16 existing warnings), isolated SQLite integration and production build passed after security changes. The development server logged React destination-stream write errors during interrupted route transitions; browser assertions passed. Local Payload's default email adapter logs reset emails to console; production uses the new rejecting adapter until a real email service is configured.

@@ -1,7 +1,13 @@
 import { withPayload } from '@payloadcms/next/withPayload'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const projectRoot = path.dirname(fileURLToPath(import.meta.url))
+
 export default withPayload({
   reactStrictMode: true,
   poweredByHeader: false,
+  turbopack: { root: projectRoot },
   async headers() {
     return [
       { source: '/media/:path*', headers: [{ key:'Cache-Control', value:'public, max-age=31536000, immutable' }] },
