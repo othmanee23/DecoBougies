@@ -230,6 +230,8 @@ test('B2B quote form stores a distinct lead and admin can update its status and 
 })
 
 test('public routes return the branded page and unknown paths return a real 404', async ({ page }) => {
+  // The route sweep cold-compiles every V4 route in CI's development server; allow for slower runners.
+  test.setTimeout(90_000)
   const editorialRoutes = Object.keys(pageContent).filter((route) => route !== '/404')
   const titles = new Set<string>()
   const routeErrors: string[] = []
