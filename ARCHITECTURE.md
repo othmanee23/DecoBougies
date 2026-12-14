@@ -2,7 +2,7 @@
 Version technique 1 · Décembre 2026
 
 ## 1. Choix d'architecture
-Next.js 16 App Router + TypeScript (front public, génération statique, routes serveur) ; Payload CMS 3.95 intégré (administration, catalogue/taxonomie, médias, commandes, leads et journal éditorial) ; SQLite en développement, PostgreSQL en production. Le runtime Node doit respecter les engines déclarés par Payload : 22.23.5+, 24.22.3+ ou 26.13.1+. Même déploiement logique, séparation stricte UI public, admin et traitement serveur. Le checkout ne collecte pas de carte bancaire. WhatsApp est un canal de traitement humain après enregistrement de la commande, jamais un substitut à la base.
+Next.js 16 App Router + TypeScript (front public, génération statique, routes serveur) ; Payload CMS 3.95 intégré (administration, catalogue/taxonomie, médias, commandes, leads, journal éditorial et global de navigation/SEO) ; SQLite en développement, PostgreSQL en production. Le runtime Node doit respecter les engines déclarés par Payload : 22.23.5+, 24.22.3+ ou 26.13.1+. Même déploiement logique, séparation stricte UI public, admin et traitement serveur. Le checkout ne collecte pas de carte bancaire. WhatsApp est un canal de traitement humain après enregistrement de la commande, jamais un substitut à la base.
 
 ## 2. Parcours et règles
 - B2C : /boutique → /boutique/[slug] → /panier → /checkout → /commande-recue.
@@ -23,19 +23,20 @@ Next.js 16 App Router + TypeScript (front public, génération statique, routes 
 | Media | Images catalogue et alt | lecture des médias publics, édition admin |
 | Orders | Référence, client, lignes figées, sous-total, livraison confirmée, statut, historique, notes | rôles admin/commerce; création via API serveur contrôlée |
 | Leads | Demande devis, catalogue, contact, source, contenu, statut et suivi | rôles admin/commerce; création via API serveur contrôlée |
+| SiteSettings (global) | Signature, navigation V4 et boutique, liens de pied de page, titre/description SEO par défaut | lecture publique validée, modification admin; rendu à la requête pour exposer immédiatement les changements |
 
 Les rôles limitent le moindre privilège : `admin` gère les comptes et toutes les collections; `catalogue` gère produits, catégories, collections et médias; `commerce` lit/traite les commandes et demandes. Les rôles catalogue n'ont pas accès aux dossiers clients, et les rôles commerce ne peuvent pas modifier le catalogue.
 Les pages historiques sont intégrées en contenu versionné et statique. Le CMS ne rend pas encore ces pages éditables en blocs ; cette modularisation est une amélioration technique planifiée. Les URL de P1/P2 (inspirations, réalisations, pages conditionnelles et anglais) restent non publiées tant que leurs contenus n'existent pas. Les catégories et collections actives reliées aux produits alimentent les filtres de la boutique; les relations inactives ne sont pas exposées par l'API boutique.
 
 ## 4. Architecture des routes et SEO
-- 27 pages éditoriales prérendues + vue 404 ; pages commerce boutique et fiches produits dynamiques, panier/checkout/confirmation noindex.
+- 27 pages éditoriales servies par rendu serveur à la requête + vue 404 ; pages commerce boutique et fiches produits dynamiques, panier/checkout/confirmation noindex. Le rendu dynamique permet à Payload de publier immédiatement les réglages globaux du site.
 - Métadonnées tirées du registre route par route, HTML initial complet, liens en URL propres, canonicals après activation du domaine. Sitemap XML sélectif avec routes publiques et fiches produits actives, robots.txt distinct. La fiche concept de bougie pilier reste noindex avant validation. Pages légales, devis et confirmations hors sitemap. Les descriptions de page manquantes ont été comblées pour le plan du site, le panier, le checkout et la confirmation; la référence concept noindex n'en reçoit pas.
 - Organization, BreadcrumbList et Product/Offer selon type de page : ne pas inventer l'availability réelle, les avis ou les coordonnées. Les hiérarchies éditoriales doivent être revues avant lancement.
 - En environnement de développement et staging, SITE_INDEXABLE=false. Le domaine et le statut juridique conditionnent l'activation ; il ne suffit pas de rendre le serveur accessible. Les contenus de pages produits doivent être uniques, réels et correctement renseignés au CMS.
 
 ## 5. Performance & qualité
 - Visuels historiques extraits des données base64 et convertis en 28 WebP dédupliqués, poids total ~1,1 Mo. Dimensions réservées, images secondaires chargées à la demande, image principale prioritaire lorsqu'identifiée. Les scripts et styles sont séparés par route.
-- Pages de marque SSG, boutique SSR, pas de bibliothèque massive d'animation, respect de prefers-reduced-motion, design responsive. Objectifs après déploiement : p75 LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 (objectifs, non mesures).
+- Pages de marque et boutique rendues côté serveur à la requête, pas de bibliothèque massive d'animation, respect de prefers-reduced-motion, design responsive. Objectifs après déploiement : p75 LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 (objectifs, non mesures).
 - L'admin est isolé dans son groupe de routes et ses dépendances ne sont pas incluses dans les pages publiques. Adaptation des images additionnelle (srcset / CDN), audit CSS et refactorisation en composants à poursuivre après la recette.
 
 ## 6. Sécurité, confidentialité et exploitation

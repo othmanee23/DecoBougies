@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildConfig, type CollectionConfig, type Access, type Where } from 'payload'
+import { buildConfig, type CollectionConfig, type GlobalConfig, type Access, type Where } from 'payload'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -13,6 +13,7 @@ const admin:Access=({req})=>hasRole(req.user,['admin'])
 const catalogueStaff:Access=({req})=>hasRole(req.user,['admin','catalogue'])
 const commerceStaff:Access=({req})=>hasRole(req.user,['admin','commerce'])
 const publicArticlesWhere=():Where=>({and:[{status:{equals:'published'}},{publishedAt:{less_than_equal:new Date().toISOString()}}]})
+const internalNavUrl=(value:unknown)=>typeof value==='string'&&/^\/(?!\/)[^\\\u0000-\u001f]*$/.test(value)||'Utilisez une adresse interne qui commence par /.'
 const deny:Access=()=>false
 const Users:CollectionConfig={slug:'users',auth:true,admin:{useAsTitle:'email',group:'Administration',defaultColumns:['email','role','updatedAt']},access:{read:admin,create:admin,update:admin,delete:admin},fields:[{name:'role',type:'select',required:true,defaultValue:'admin',index:true,options:[{label:'Administrateur',value:'admin'},{label:'Catalogue',value:'catalogue'},{label:'Commerce',value:'commerce'}]}]}
 const Categories:CollectionConfig={slug:'categories',labels:{singular:'Catégorie',plural:'Catégories'},admin:{group:'Catalogue',useAsTitle:'name',defaultColumns:['name','slug','active','sortOrder']},access:{read:({req})=>hasRole(req.user,['admin','catalogue'])||{active:{equals:true}},create:catalogueStaff,update:catalogueStaff,delete:catalogueStaff},fields:[
@@ -39,12 +40,19 @@ const Orders:CollectionConfig={slug:'orders',labels:{singular:'Commande',plural:
  {name:'subtotalMinor',label:'Sous-total produits (centimes MAD)',type:'number',required:true,admin:readonly},{name:'currency',type:'text',defaultValue:'MAD',admin:readonly},{name:'deliveryMinor',label:'Livraison confirmée (centimes MAD)',type:'number',min:0},{name:'internalNotes',label:'Notes internes',type:'textarea'},{name:'consentAt',type:'date',required:true,admin:readonly},{name:'history',type:'array',admin:readonly,fields:[{name:'status',type:'text'},{name:'at',type:'date'},{name:'actor',type:'text'}]}]}
 const Leads:CollectionConfig={slug:'leads',labels:{singular:'Demande',plural:'Demandes B2B / contact'},admin:{group:'Commerce',useAsTitle:'reference',defaultColumns:['reference','kind','name','company','status','createdAt']},access:{read:commerceStaff,create:deny,update:commerceStaff,delete:deny},fields:[{name:'reference',type:'text',unique:true,required:true,admin:readonly},{name:'requestId',type:'text',unique:true,admin:{hidden:true}},{name:'kind',type:'select',options:['quote','catalogue','contact'],required:true},{name:'name',type:'text',required:true},{name:'company',type:'text'},{name:'email',type:'email',required:true},{name:'phone',type:'text'},{name:'source',type:'text'},{name:'details',type:'json',required:true},{name:'consentAt',type:'date',required:true},{name:'status',type:'select',options:['new','contacted','quoted','won','lost','closed'],defaultValue:'new'},{name:'internalNotes',type:'textarea'}]}
 const Articles:CollectionConfig={slug:'articles',labels:{singular:'Article éditorial',plural:'Journal / articles'},admin:{group:'Éditorial',useAsTitle:'title',defaultColumns:['title','slug','status','publishedAt']},access:{read:({req})=>hasRole(req.user,['admin'])||publicArticlesWhere(),create:admin,update:admin,delete:admin},hooks:{beforeChange:[({data})=>{if(data.status==='published'&&!data.publishedAt)data.publishedAt=new Date().toISOString();return data}]},fields:[{name:'title',type:'text',required:true},{name:'slug',type:'text',required:true,unique:true,index:true,validate:(v:unknown)=>typeof v==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)||'Slug en minuscules et tirets requis'},{name:'excerpt',type:'textarea',required:true,maxLength:320},{name:'body',label:'Texte (un paragraphe par ligne)',type:'textarea',required:true,minLength:40,maxLength:20000},{name:'cover',label:'Image de couverture',type:'upload',relationTo:'media'},{name:'status',type:'select',required:true,defaultValue:'draft',index:true,options:[{label:'Brouillon',value:'draft'},{label:'Publié',value:'published'}]},{name:'publishedAt',label:'Date de publication',type:'date',index:true},{name:'seoTitle',type:'text',maxLength:70},{name:'seoDescription',type:'textarea',maxLength:180}]}
+const SiteSettings:GlobalConfig={slug:'site-settings',label:'Navigation et SEO du site',admin:{group:'Éditorial'},access:{read:()=>true,update:admin},fields:[
+ {name:'tagline',label:'Signature de marque',type:'text',required:true,maxLength:80,defaultValue:'Une lumière. Une empreinte.'},
+ {name:'navigation',label:'Navigation principale',type:'array',minRows:1,defaultValue:[{label:'Les espaces',url:'/professionnels'},{label:'Les objets',url:'/produits'},{label:'Les collections',url:'/collections'},{label:'Contact',url:'/contact'}],fields:[{name:'label',type:'text',required:true,maxLength:40},{name:'url',type:'text',required:true,maxLength:160,validate:internalNavUrl}]},
+ {name:'shopNavigation',label:'Navigation boutique',type:'array',minRows:1,defaultValue:[{label:'Boutique',url:'/boutique'},{label:'Panier',url:'/panier'},{label:'Journal',url:'/journal'},{label:'Professionnels ↗',url:'/professionnels'}],fields:[{name:'label',type:'text',required:true,maxLength:40},{name:'url',type:'text',required:true,maxLength:160,validate:internalNavUrl}]},
+ {name:'footerLinks',label:'Liens de pied de page',type:'array',defaultValue:[{label:'Contact',url:'/contact'},{label:'Mentions légales',url:'/mentions-legales'},{label:'Confidentialité',url:'/politique-confidentialite'},{label:'Le journal',url:'/journal'},{label:'Plan du site',url:'/plan-du-site'}],fields:[{name:'label',type:'text',required:true,maxLength:60},{name:'url',type:'text',required:true,maxLength:160,validate:internalNavUrl}]},
+ {name:'seo',label:'Référencement par défaut',type:'group',fields:[{name:'titleSuffix',type:'text',maxLength:70,defaultValue:'Déco Bougies'},{name:'description',type:'textarea',maxLength:180}]}
+]}
 const local=process.env.DB_DRIVER!=='postgres'
 if(process.env.NODE_ENV==='production'&&process.env.DB_DRIVER!=='postgres'&&process.env.ALLOW_LOCAL_SQLITE!=='true')throw new Error('Production: configurez PostgreSQL.')
 export default buildConfig({
  secret:process.env.PAYLOAD_SECRET||'',
  db:local?sqliteAdapter({client:{url:process.env.DATABASE_URL||'file:./deco-local.db'}}):postgresAdapter({pool:{connectionString:process.env.DATABASE_URL||''}}),
  editor:lexicalEditor(),sharp,admin:{user:'users',importMap:{baseDir:dirname},meta:{titleSuffix:' | Déco Bougies'}},
- collections:[Users,Categories,Collections,Products,Media,Orders,Leads,Articles],
+ collections:[Users,Categories,Collections,Products,Media,Orders,Leads,Articles],globals:[SiteSettings],
  typescript:{outputFile:path.resolve(dirname,'payload-types.ts')},
 })

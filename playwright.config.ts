@@ -1,7 +1,11 @@
 import { defineConfig } from '@playwright/test'
+import path from 'node:path'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
 
 const baseURL = 'http://127.0.0.1:3000'
 const testSecret = 'playwright-only-secret-not-for-production'
+const testDatabaseURL = pathToFileURL(path.join(tmpdir(), 'deco-bougies-playwright-test.db')).href
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -23,7 +27,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'development',
       DB_DRIVER: 'sqlite',
-      DATABASE_URL: 'file:./playwright-test.db',
+      DATABASE_URL: testDatabaseURL,
       PAYLOAD_SECRET: testSecret,
       SITE_URL: baseURL,
       SITE_INDEXABLE: 'false',

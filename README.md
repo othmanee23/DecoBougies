@@ -49,7 +49,7 @@ PAYLOAD_SECRET="$(openssl rand -hex 32)" SITE_URL=http://localhost:3000 \
 ENABLE_ORDERS=true ENABLE_LEADS=true NODE_ENV=development \
 npm run test:integration
 ```
-- `npm run test:e2e` : navigateur Playwright avec une base SQLite dédiée `playwright-test.db` et des comptes/produits/commandes fictifs. Installer Chromium avant le premier lancement avec `npx playwright install chromium`. Ne réutilise pas `deco-demo.db` et refuse PostgreSQL / production.
+- `npm run test:e2e` : navigateur Playwright avec une base SQLite jetable dans le répertoire temporaire du système et des comptes/produits/commandes fictifs. Installer Chromium avant le premier lancement avec `npx playwright install chromium`. Ne réutilise pas `deco-demo.db` et refuse PostgreSQL / production.
 
 ## Organisation
 - src/content/pages.json : contenu éditorial des 28 maquettes, y compris la 404 ; aucun HTML public n'est chargé depuis une source externe.
@@ -59,8 +59,8 @@ npm run test:integration
 - src/app/(site) : pages éditoriales SSG, pages B2C dynamiques et panier/checkout.
 - src/app/(payload) : administration et API native de Payload.
 - src/app/api/store : API publique filtrée (produits, commandes, leads).
-- src/payload.config.ts : Users avec rôles, Categories, Collections, Products, Media, Orders, Leads et Articles. Les relations produit-catégorie et produit-collections sont disponibles dans l'admin.
-- src/migrations : migrations PostgreSQL initiale, rôles, idempotence B2B et collection Articles versionnées depuis le schéma Payload. Elles sont versionnées mais n'ont pas encore été appliquées sur PostgreSQL/Supabase.
+- src/payload.config.ts : Users avec rôles, Categories, Collections, Products, Media, Orders, Leads, Articles et le global SiteSettings (navigation, pied de page, signature et SEO par défaut). Les relations produit-catégorie et produit-collections sont disponibles dans l'admin.
+- src/migrations : migrations PostgreSQL initiale, rôles, idempotence B2B, Articles et SiteSettings versionnées depuis le schéma Payload. Elles sont versionnées mais n'ont pas encore été appliquées sur PostgreSQL/Supabase.
 - src/lib/domain.mjs : validation, normalisation téléphonique, calcul prix, transitions.
 - src/components : composants commerce, coquille, page éditoriale et champ WhatsApp.
 

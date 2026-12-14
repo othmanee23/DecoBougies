@@ -1,9 +1,11 @@
 import path from 'node:path'
 import { rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import os from 'node:os'
+import { pathToFileURL } from 'node:url'
 
 export default async function globalSetup() {
-  const databaseURL = process.env.DATABASE_URL || 'file:./playwright-test.db'
+  const databaseURL = pathToFileURL(path.join(os.tmpdir(), 'deco-bougies-playwright-test.db')).href
   if (!databaseURL.includes('playwright-test') || process.env.DB_DRIVER === 'postgres' || process.env.NODE_ENV === 'production') {
     throw new Error('E2E setup requires its isolated local SQLite database.')
   }
@@ -46,6 +48,34 @@ export default async function globalSetup() {
       },
     })
   }
+
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    overrideAccess: true,
+    data: {
+      tagline: 'Une lumière. Une empreinte.',
+      navigation: [
+        { label: 'Les espaces', url: '/professionnels' },
+        { label: 'Les objets', url: '/produits' },
+        { label: 'Les collections', url: '/collections' },
+        { label: 'Contact', url: '/contact' },
+      ],
+      shopNavigation: [
+        { label: 'Boutique', url: '/boutique' },
+        { label: 'Panier', url: '/panier' },
+        { label: 'Journal', url: '/journal' },
+        { label: 'Professionnels ↗', url: '/professionnels' },
+      ],
+      footerLinks: [
+        { label: 'Contact', url: '/contact' },
+        { label: 'Mentions légales', url: '/mentions-legales' },
+        { label: 'Confidentialité', url: '/politique-confidentialite' },
+        { label: 'Le journal', url: '/journal' },
+        { label: 'Plan du site', url: '/plan-du-site' },
+      ],
+      seo: { titleSuffix: 'Déco Bougies', description: 'Créations artisanales de bougies et objets de lumière à Marrakech, Maroc.' },
+    },
+  })
 
   await payload.destroy()
 }
