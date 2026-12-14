@@ -7,7 +7,7 @@ Updated: 2026-12-14
 - macOS workspace; Next.js 16.5.1, Payload 3.95.0, SQLite isolated databases, Playwright Chromium 159.0.8154.6.
 - Payload requires Node `^22.23.5 || ^24.22.3 || >=26.13.1`. System Node 22.12.0 does not satisfy this; verified commands were run with cached Node 22.23.5 from `~/.npm/_npx/.../node_modules/node/bin` and did not change system Node.
 - `npm ci` completed from the checked-in lockfile. It reports nine current npm audit findings after a compatible DOMPurify override: six moderate, three high, zero critical. The suggested Payload downgrade is major/breaking and was not applied; see `TASKS.md`.
-- CI runs from `.github/workflows/quality.yml` on pushes and pull requests. Draft PR #1 targets `main`. CI on `635bbf3` failed at server-rendered CMS navigation although the public REST API confirmed the saved value. A Payload `afterChange` hook now refreshes the process-shared settings snapshot. The fix passes the same B2C flow on a clean CI-style local server, and the new commit awaits GitHub Linux verification. The workflow uploads Playwright traces on failure.
+- CI runs from `.github/workflows/quality.yml` on pushes to `main` and on pull requests targeting `main`. Draft PR #1 head `d638bbe` passed both GitHub Actions runs, including Linux Playwright (8/8) and the production build. The new Payload `afterChange` hook refreshes the process-shared SiteSettings snapshot; multi-instance invalidation still needs staging validation. Playwright traces upload when the browser job fails.
 
 ## Passed checks
 
@@ -34,7 +34,7 @@ Next.js 16 defaults to Turbopack. With this project and Payload's `withPayload` 
 
 ## Still unverified or blocked
 
-- GitHub bootstrap, feature push and draft PR #1 are complete. CI on head `635bbf3` completes setup, lint, typecheck, unit tests and isolated DB integration, but fails when the server-rendered public page omits updated navigation while the public global API returns it. The `afterChange` process snapshot fix passes locally under a fresh server; full browser coverage is 8/8 and remote verification for this revision is pending. Multi-instance invalidation is unverified. No merge has occurred.
+- GitHub bootstrap, feature push and draft PR #1 are complete. Both CI runs on head `d638bbe` passed install/setup, lint, typecheck, unit tests, SQLite integration, Playwright 8/8 and production build. No merge has occurred. PostgreSQL/Supabase staging, multi-instance cache invalidation, durable media, public-domain metadata, and approved business/legal content remain unverified or externally blocked.
 - Production OG/canonical metadata and populated sitemap remain unverified because staging is intentionally non-indexable and there is no approved HTTPS host/content. The test suite verifies local noindex behavior instead.
 - PostgreSQL migrations now exist for initial schema, user roles, lead idempotency, Articles and SiteSettings, but no PostgreSQL/Supabase staging service or credentials are available; SQLite results do not verify PostgreSQL migration execution/runtime or durable media.
 - Performance/Lighthouse numbers, legal/business content, actual catalog facts, delivery/payment rules, final domain, production deployment and indexing are intentionally unverified. No production services were changed.
