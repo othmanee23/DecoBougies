@@ -1,4 +1,3 @@
-import { cache } from 'react'
 import type { SiteSetting } from '@/payload-types'
 import { cms } from '@/lib/payload'
 
@@ -35,7 +34,7 @@ const safeInternalLink = (link: { label?: unknown; url?: unknown }): SiteLink | 
   return { label: link.label.trim(), url: link.url }
 }
 
-export const getSiteSettings = cache(async (): Promise<PublicSiteSettings> => {
+export const getSiteSettings = async (): Promise<PublicSiteSettings> => {
   try {
     const settings = await (await cms('public-site-settings')).findGlobal({ slug: 'site-settings', depth: 0 }) as SiteSetting
     const navigation = (settings.navigation ?? []).map(safeInternalLink).filter((link): link is SiteLink => link !== null)
@@ -54,6 +53,6 @@ export const getSiteSettings = cache(async (): Promise<PublicSiteSettings> => {
   } catch {
     return defaults
   }
-})
+}
 
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!)
