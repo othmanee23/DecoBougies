@@ -1,5 +1,6 @@
 import type { SiteSetting } from '@/payload-types'
 import { cms } from '@/lib/payload'
+import { rememberedSiteSettings, rememberSiteSettings } from '@/lib/site-settings-state'
 
 export type SiteLink = { label: string; url: string }
 export type PublicSiteSettings = { tagline: string; navigation: SiteLink[]; shopNavigation: SiteLink[]; footerLinks: SiteLink[]; seo: { titleSuffix: string; description: string } }
@@ -36,7 +37,8 @@ const safeInternalLink = (link: { label?: unknown; url?: unknown }): SiteLink | 
 
 export const getSiteSettings = async (): Promise<PublicSiteSettings> => {
   try {
-    const settings = await (await cms('public-site-settings')).findGlobal({ slug: 'site-settings', depth: 0 }) as SiteSetting
+    const settings = rememberedSiteSettings() ?? await (await cms('public-site-settings')).findGlobal({ slug: 'site-settings', depth: 0 }) as SiteSetting
+    rememberSiteSettings(settings)
     const navigation = (settings.navigation ?? []).map(safeInternalLink).filter((link): link is SiteLink => link !== null)
     const shopNavigation = (settings.shopNavigation ?? []).map(safeInternalLink).filter((link): link is SiteLink => link !== null)
     const footerLinks = (settings.footerLinks ?? []).map(safeInternalLink).filter((link): link is SiteLink => link !== null)

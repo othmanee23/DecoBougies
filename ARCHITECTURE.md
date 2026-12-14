@@ -25,6 +25,8 @@ Next.js 16 App Router + TypeScript (front public, génération statique, routes 
 | Leads | Demande devis, catalogue, contact, source, contenu, statut et suivi | rôles admin/commerce; création via API serveur contrôlée |
 | SiteSettings (global) | Signature, navigation V4 et boutique, liens de pied de page, titre/description SEO par défaut | lecture publique validée, modification admin; rendu à la requête pour exposer immédiatement les changements |
 
+Les lectures publiques SiteSettings utilisent un snapshot en mémoire du processus, réactualisé dans le hook Payload `afterChange` pour que les pages du même processus reflètent immédiatement un changement admin. Sur un déploiement multi-instance, cette invalidation n'est pas partagée : un cache/invalidation distribué ou une seule instance applicative doit être validé avant d'y compter. Le staging choisi devra vérifier ce comportement.
+
 Les rôles limitent le moindre privilège : `admin` gère les comptes et toutes les collections; `catalogue` gère produits, catégories, collections et médias; `commerce` lit/traite les commandes et demandes. Les rôles catalogue n'ont pas accès aux dossiers clients, et les rôles commerce ne peuvent pas modifier le catalogue.
 Les pages historiques sont intégrées en contenu versionné et statique. Le CMS ne rend pas encore ces pages éditables en blocs ; cette modularisation est une amélioration technique planifiée. Les URL de P1/P2 (inspirations, réalisations, pages conditionnelles et anglais) restent non publiées tant que leurs contenus n'existent pas. Les catégories et collections actives reliées aux produits alimentent les filtres de la boutique; les relations inactives ne sont pas exposées par l'API boutique.
 
