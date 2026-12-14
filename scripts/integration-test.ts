@@ -25,7 +25,7 @@ const catalogueUser=await payload.create({collection:'users',data:{email:'catalo
 const commerceUser=await payload.create({collection:'users',data:{email:'commerce-'+randomUUID()+'@example.invalid',password:'test-only-'+randomUUID(),role:'commerce'},overrideAccess:true})
 await assert.rejects(payload.updateGlobal({slug:'site-settings',user:catalogueUser,overrideAccess:false,data:{tagline:'Modification interdite'}}))
 await payload.updateGlobal({slug:'site-settings',user:admin,overrideAccess:false,data:{tagline:'Signature fictive en base'}})
-const publicSettings=await payload.findGlobal({slug:'site-settings',overrideAccess:false})
+const publicSettings=await (await cms('public-site-settings')).findGlobal({slug:'site-settings',overrideAccess:false})
 assert.equal(publicSettings.tagline,'Signature fictive en base')
 const catalogueEdit=await payload.update({collection:'products',id:product.id,user:catalogueUser,overrideAccess:false,data:{description:'Modification fictive autorisée au rôle catalogue.'}})
 assert.equal(catalogueEdit.description,'Modification fictive autorisée au rôle catalogue.')

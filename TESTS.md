@@ -7,7 +7,7 @@ Updated: 2026-12-14
 - macOS workspace; Next.js 16.5.1, Payload 3.95.0, SQLite isolated databases, Playwright Chromium 159.0.8154.6.
 - Payload requires Node `^22.23.5 || ^24.22.3 || >=26.13.1`. System Node 22.12.0 does not satisfy this; verified commands were run with cached Node 22.23.5 from `~/.npm/_npx/.../node_modules/node/bin` and did not change system Node.
 - `npm ci` completed from the checked-in lockfile. It reports nine current npm audit findings after a compatible DOMPurify override: six moderate, three high, zero critical. The suggested Payload downgrade is major/breaking and was not applied; see `TASKS.md`.
-- CI runs from `.github/workflows/quality.yml` on pushes and pull requests. Draft PR #1 targets `main`. The CI failure on `fa8cb1f` was reproduced at the CMS settings assertion: saved navigation did not appear in a subsequent public render on Linux. The settings helper no longer memoizes this global, and local storefront coverage passes; the next revision will verify the fix in CI.
+- CI runs from `.github/workflows/quality.yml` on pushes and pull requests. Draft PR #1 targets `main`. CI on `b2dbdd0` passes setup/seed, lint, typecheck, unit and SQLite integration, then fails at the server-rendered CMS navigation after the public REST API confirms the saved value. Removing React memoization has not fixed the Linux runner behavior; a clean local run passes. The next revision adds a sanitized development diagnostic and uploads Playwright traces when the browser job fails.
 
 ## Passed checks
 
@@ -34,7 +34,7 @@ Next.js 16 defaults to Turbopack. With this project and Payload's `withPayload` 
 
 ## Still unverified or blocked
 
-- GitHub bootstrap, feature push and draft PR #1 are complete. CI on head `fa8cb1f` completed with one browser failure: after editing SiteSettings and verifying the admin form reload, the public page did not show the updated navigation. Removing React memoization from the CMS settings reader fixes the targeted local scenario (7/7 passed); typecheck and unit tests pass. Production build is rerunning; a new CI result is pending the next pushed revision. No merge has occurred.
+- GitHub bootstrap, feature push and draft PR #1 are complete. CI on head `b2dbdd0` completes setup, lint, typecheck, unit tests and isolated DB integration, but fails when the server-rendered public page omits the updated navigation while the public global API returns it. A fresh local server still passes 7/7. The helper no longer memoizes settings; the root cause remains unresolved. Diagnostics are being added for the next CI run. No merge has occurred.
 - Production OG/canonical metadata and populated sitemap remain unverified because staging is intentionally non-indexable and there is no approved HTTPS host/content. The test suite verifies local noindex behavior instead.
 - PostgreSQL migrations now exist for initial schema, user roles, lead idempotency, Articles and SiteSettings, but no PostgreSQL/Supabase staging service or credentials are available; SQLite results do not verify PostgreSQL migration execution/runtime or durable media.
 - Performance/Lighthouse numbers, legal/business content, actual catalog facts, delivery/payment rules, final domain, production deployment and indexing are intentionally unverified. No production services were changed.

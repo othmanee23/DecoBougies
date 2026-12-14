@@ -50,7 +50,10 @@ export const getSiteSettings = async (): Promise<PublicSiteSettings> => {
         description: settings.seo?.description?.trim() || defaults.seo.description,
       },
     }
-  } catch {
+  } catch (error) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('[site-settings] CMS global read failed; serving validated defaults.', error instanceof Error ? error.name : 'UnknownError')
+    }
     return defaults
   }
 }
