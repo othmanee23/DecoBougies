@@ -211,6 +211,11 @@ test('public routes return the branded page and unknown paths return a real 404'
     if (!routeMetadata[route]?.candidate && (routeMetadata[route]?.indexable || !routeMetadata[route])) {
       await expect(page.locator('meta[name="description"]'), `${route} description`).toHaveAttribute('content', /.+/)
     }
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 })
+      const layout = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }))
+      expect(layout.content, `${route} at ${width}px`).toBeLessThanOrEqual(layout.viewport)
+    }
   }
   expect(titles.size).toBe([...editorialRoutes, '/boutique', '/panier', '/checkout'].length)
 
