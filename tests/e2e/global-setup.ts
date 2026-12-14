@@ -3,6 +3,8 @@ import { rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import os from 'node:os'
 import { pathToFileURL } from 'node:url'
+import { readFileSync } from 'node:fs'
+import { extractPageSections } from '../../src/lib/sanitize-page-html'
 
 export default async function globalSetup() {
   const databaseURL = pathToFileURL(path.join(os.tmpdir(), 'deco-bougies-playwright-test.db')).href
@@ -28,6 +30,16 @@ export default async function globalSetup() {
 
   const { cms } = await import('../../src/lib/payload')
   const payload = await cms()
+
+  const legacyPages = JSON.parse(readFileSync(new URL('../../src/content/pages.json', import.meta.url), 'utf8')) as Record<string, { title: string; body: string }>
+  for (const [pagePath, page] of Object.entries(legacyPages)) {
+    if (pagePath === '/404') continue
+    await payload.create({
+      collection: 'legacy-pages',
+      overrideAccess: true,
+      data: { title: page.title, path: pagePath, content: extractPageSections(page.body).map((section) => ({ blockType: 'v4Markup' as const, ...section })) },
+    })
+  }
 
   for (const [name, slug, sku, priceMinor] of [
     ['E2E Candle Alpha', 'e2e-candle-alpha', 'E2E-ALPHA', 12000],

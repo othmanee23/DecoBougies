@@ -75,6 +75,7 @@ export interface Config {
     orders: Order;
     leads: Lead;
     articles: Article;
+    'legacy-pages': LegacyPage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -90,6 +91,7 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'legacy-pages': LegacyPagesSelect<false> | LegacyPagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -337,6 +339,24 @@ export interface Article {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legacy-pages".
+ */
+export interface LegacyPage {
+  id: number;
+  title: string;
+  path: string;
+  content: {
+    sectionName: string;
+    html: string;
+    id?: string | null;
+    blockName?: string | null;
+    blockType: 'v4Markup';
+  }[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -390,6 +410,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'articles';
         value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'legacy-pages';
+        value: number | LegacyPage;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -624,6 +648,28 @@ export interface ArticlesSelect<T extends boolean = true> {
   publishedAt?: T;
   seoTitle?: T;
   seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legacy-pages_select".
+ */
+export interface LegacyPagesSelect<T extends boolean = true> {
+  title?: T;
+  path?: T;
+  content?:
+    | T
+    | {
+        v4Markup?:
+          | T
+          | {
+              sectionName?: T;
+              html?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
 }

@@ -13,6 +13,8 @@ npm run seed:local
 npm run dev
 ```
 
+`seed:local` ajoute uniquement le catalogue fictif isolé et importe les pages V4 approuvées dans la collection `Pages V4`. L'import est idempotent et ne remplace pas une page déjà éditée. Après application des migrations à un environnement vierge, lancez `npm run import:pages` une fois avec la configuration de cet environnement pour charger ces pages.
+
 Le setup crée un fichier .env avec secret aléatoire, une base SQLite dédiée (`deco-demo.db`), indexation désactivée et soumissions activées pour le test. Si un .env existe déjà, il n'est jamais écrasé. Le seed ajoute quatre références de démonstration avec prix fictifs et visuels de référence. Il refuse de fonctionner sur PostgreSQL, hors développement local ou si le site est indexable. Il est idempotent par SKU.
 
 **Utilisez exclusivement http://localhost:3000** ; l'origine est vérifiée au checkout. Ne pas exposer le test sur Internet. Aucun compte admin présaisi : ouvrez http://localhost:3000/admin et créez votre premier administrateur.

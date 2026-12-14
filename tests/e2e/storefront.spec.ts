@@ -56,6 +56,26 @@ test('B2C multi-product cart, reload, server-side checkout, admin login and orde
   expect(registrationResponse.status(), await registrationResponse.text()).toBe(200)
   await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('button', { name: 'Catalogue' })).toBeVisible()
+  const legacyResponse = await page.request.get('/api/legacy-pages?where%5Bpath%5D%5Bequals%5D=%2Fsavoir-faire&limit=1')
+  expect(legacyResponse.ok()).toBe(true)
+  const legacyDoc = (await legacyResponse.json()).docs[0]
+  const mainBlockIndex = legacyDoc.content.findIndex((block: { html: string }) => block.html.includes('<main'))
+  expect(mainBlockIndex).toBeGreaterThanOrEqual(0)
+  expect(legacyDoc.content[mainBlockIndex].html).toContain('<main')
+  await page.goto(`/admin/collections/legacy-pages/${legacyDoc.id}`)
+  const legacyMarkup = page.locator(`textarea[name="content.${mainBlockIndex}.html"]`)
+  await expect(legacyMarkup).toBeVisible()
+  await legacyMarkup.fill(`${legacyDoc.content[mainBlockIndex].html}<section class="cms-edit-proof"><h2>Texte édité dans le CMS</h2><script>window.cmsXss=true</script><a href="javascript:alert(1)" onclick="alert(2)">Danger</a></section>`)
+  await page.getByRole('button', { name: /^Save$/i }).click()
+  await expect(legacyMarkup).toHaveValue(/cms-edit-proof/)
+  const updatedLegacy = await page.request.get(`/api/legacy-pages/${legacyDoc.id}`)
+  const updatedLegacyDoc = await updatedLegacy.json()
+  expect(updatedLegacyDoc.content[mainBlockIndex].html).toContain('cms-edit-proof')
+  expect(updatedLegacyDoc.content[mainBlockIndex].html).not.toMatch(/<script|onclick|javascript:/i)
+  await page.goto('/savoir-faire')
+  await expect(page.getByRole('heading', { name: 'Texte édité dans le CMS' })).toBeVisible()
+  await expect(page.locator('.cms-edit-proof script')).toHaveCount(0)
+  await expect(page.locator('.cms-edit-proof a')).not.toHaveAttribute('href', /.+/)
   await page.goto('/admin/globals/site-settings')
   await page.getByLabel('Signature de marque').fill('Signature fictive E2E')
   await page.locator('input[name="navigation.0.label"]').fill('Espaces E2E')
@@ -212,8 +232,14 @@ test('B2B quote form stores a distinct lead and admin can update its status and 
 test('public routes return the branded page and unknown paths return a real 404', async ({ page }) => {
   const editorialRoutes = Object.keys(pageContent).filter((route) => route !== '/404')
   const titles = new Set<string>()
+  const routeErrors: string[] = []
+  page.on('pageerror', (error) => routeErrors.push(`${new URL(page.url()).pathname}: ${error.message}`))
   for (const route of [...editorialRoutes, '/boutique', '/panier', '/checkout']) {
     const response = await page.goto(route)
+    if (route === '/produits') await expect(page.locator('#reset')).toHaveCount(1)
+    if (route === '/catalogue-professionnel') await expect(page.locator('#submit')).toHaveCount(1)
+    if (route === '/demander-un-devis') await expect(page.locator('#target')).toHaveCount(1)
+    await page.waitForLoadState('networkidle')
     expect(response?.status(), route).toBe(200)
     await expect(page.locator('h1').first(), route).toBeVisible()
     const title = await page.title()
@@ -229,6 +255,7 @@ test('public routes return the branded page and unknown paths return a real 404'
     }
   }
   expect(titles.size).toBe([...editorialRoutes, '/boutique', '/panier', '/checkout'].length)
+  expect(routeErrors).toEqual([])
 
   const missing = await page.goto('/route-e2e-inexistante')
   expect(missing?.status()).toBe(404)
