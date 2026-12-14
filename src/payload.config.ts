@@ -10,6 +10,8 @@ import type { SiteSetting } from './payload-types'
 import { rememberSiteSettings } from './lib/site-settings-state'
 import { sanitizePageHtml } from './lib/sanitize-page-html'
 import { rememberLegacyPage } from './lib/legacy-page-state'
+import { assertProductionEnvironment } from './lib/server-environment'
+import { blockedProductionEmailAdapter } from './lib/production-email-adapter'
 const dirname=path.dirname(fileURLToPath(import.meta.url))
 const role=(user:unknown)=>user&&typeof user==='object'&&'role' in user?(user as {role?:unknown}).role:null
 const hasRole=(user:unknown,roles:string[])=>roles.includes(String(role(user)))
@@ -19,7 +21,7 @@ const commerceStaff:Access=({req})=>hasRole(req.user,['admin','commerce'])
 const publicArticlesWhere=():Where=>({and:[{status:{equals:'published'}},{publishedAt:{less_than_equal:new Date().toISOString()}}]})
 const internalNavUrl=(value:unknown)=>typeof value==='string'&&/^\/(?!\/)[^\\\u0000-\u001f]*$/.test(value)||'Utilisez une adresse interne qui commence par /.'
 const deny:Access=()=>false
-const Users:CollectionConfig={slug:'users',auth:true,admin:{useAsTitle:'email',group:'Administration',defaultColumns:['email','role','updatedAt']},access:{read:admin,create:admin,update:admin,delete:admin},fields:[{name:'role',type:'select',required:true,defaultValue:'admin',index:true,options:[{label:'Administrateur',value:'admin'},{label:'Catalogue',value:'catalogue'},{label:'Commerce',value:'commerce'}]}]}
+const Users:CollectionConfig={slug:'users',auth:{maxLoginAttempts:5,lockTime:15*60*1000,forgotPassword:{expiration:15*60*1000,minRequestInterval:60*1000}},admin:{useAsTitle:'email',group:'Administration',defaultColumns:['email','role','updatedAt']},access:{read:admin,create:admin,update:admin,delete:admin},fields:[{name:'role',type:'select',required:true,defaultValue:'admin',index:true,options:[{label:'Administrateur',value:'admin'},{label:'Catalogue',value:'catalogue'},{label:'Commerce',value:'commerce'}]}]}
 const Categories:CollectionConfig={slug:'categories',labels:{singular:'Catégorie',plural:'Catégories'},admin:{group:'Catalogue',useAsTitle:'name',defaultColumns:['name','slug','active','sortOrder']},access:{read:({req})=>hasRole(req.user,['admin','catalogue'])||{active:{equals:true}},create:catalogueStaff,update:catalogueStaff,delete:catalogueStaff},fields:[
  {name:'name',type:'text',required:true},{name:'slug',type:'text',required:true,unique:true,index:true,validate:(v:unknown)=>typeof v==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)||'Slug en minuscules et tirets requis'},{name:'description',type:'textarea'},{name:'active',type:'checkbox',defaultValue:false,index:true},{name:'sortOrder',label:'Ordre d’affichage',type:'number',defaultValue:0}
 ]}
@@ -53,11 +55,12 @@ const SiteSettings:GlobalConfig={slug:'site-settings',label:'Navigation et SEO d
  {name:'seo',label:'Référencement par défaut',type:'group',fields:[{name:'titleSuffix',type:'text',maxLength:70,defaultValue:'Déco Bougies'},{name:'description',type:'textarea',maxLength:180}]}
 ]}
 const local=process.env.DB_DRIVER!=='postgres'
+assertProductionEnvironment(process.env)
 if(process.env.NODE_ENV==='production'&&process.env.DB_DRIVER!=='postgres'&&process.env.ALLOW_LOCAL_SQLITE!=='true')throw new Error('Production: configurez PostgreSQL.')
 export default buildConfig({
  secret:process.env.PAYLOAD_SECRET||'',
  db:local?sqliteAdapter({client:{url:process.env.DATABASE_URL||'file:./deco-local.db'}}):postgresAdapter({pool:{connectionString:process.env.DATABASE_URL||''}}),
- editor:lexicalEditor(),sharp,admin:{user:'users',importMap:{baseDir:dirname},meta:{titleSuffix:' | Déco Bougies'}},
+ editor:lexicalEditor(),sharp,email:process.env.NODE_ENV==='production'?blockedProductionEmailAdapter:undefined,admin:{user:'users',importMap:{baseDir:dirname},meta:{titleSuffix:' | Déco Bougies'}},
  collections:[Users,Categories,Collections,Products,Media,Orders,Leads,Articles,LegacyPages],globals:[SiteSettings],
  typescript:{outputFile:path.resolve(dirname,'payload-types.ts')},
 })
