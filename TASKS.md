@@ -1,10 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
-Updated: 2026-12-14
-Branch: `docs/record-project-merge-and-blockers` (follow-up checklist update)
+Updated: 2026-12-15
+Branch: `feat/supabase-production-connection`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
+
+- IN PROGRESS: connect the owner-designated Supabase production project. CLI and plugin installed. Payload remains the schema and authentication owner. No hosted changes have been made.
+- DONE: eight migrations and application integration tests passed on disposable PostgreSQL 17. Simulated Supabase API roles cannot read Payload tables. CI now repeats these checks.
+- BLOCKED: hosted read-only inspection needs the database password in `.env.supabase.local`. The owner must sign in to the CLI and restart Codex to load the plugin. Review the hosted schema and obtain approval of the production migration plan before applying it.
 
 - The source archive has been imported at the repository root. The supplied `AGENTS.md` is followed and included in the project.
 - Confirmed intended origin from the owner-linked browser session: `https://github.com/othmanee23/DecoBougies.git`. GitHub showed this repository empty when checked. The local `origin` now points there.

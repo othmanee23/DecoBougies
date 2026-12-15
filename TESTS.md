@@ -1,6 +1,14 @@
 # QA and verification record
 
-Updated: 2026-12-14
+Updated: 2026-12-15
+
+## PostgreSQL verification on 2026-12-15
+
+- Ran `npm run payload -- migrate` against two disposable PostgreSQL 17 databases. All eight migrations passed.
+- Simulated Supabase API roles and default grants. `scripts/check-postgres-security.sql` passed after migration.
+- Ran `npm run test:integration` against the isolated `deco_test` database with fictional records. Order, lead, role and publication checks passed.
+- Typecheck, 11 unit tests, Playwright 8/8 and the Webpack production build passed. Lint reported the 16 existing warnings and no errors after removing an unused migration argument.
+- The hosted Supabase project has not been connected or modified. Its schema, storage and runtime behavior remain unverified.
 
 ## Environment
 

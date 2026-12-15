@@ -1,4 +1,4 @@
-/** Test disposable SQLite database only. Never run on production. */
+/** Test a disposable local database only. Never run on production. */
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
@@ -6,9 +6,14 @@ import { rmSync } from 'node:fs'
 import { cms } from '../src/lib/payload'
 import { POST as orderPost } from '../src/app/api/store/orders/route'
 import { POST as leadPost } from '../src/app/api/store/leads/route'
-if(process.env.DB_DRIVER==='postgres'||!process.env.DATABASE_URL?.includes('integration-test'))throw Error('Disposable SQLite test database required.')
-const integrationDb=path.resolve(process.env.DATABASE_URL.replace(/^file:/,''))
-rmSync(integrationDb,{force:true});rmSync(integrationDb+'-shm',{force:true});rmSync(integrationDb+'-wal',{force:true})
+if(process.env.DB_DRIVER==='postgres'){
+ const url=new URL(process.env.DATABASE_URL??'')
+ if(process.env.NODE_ENV==='production'||process.env.ALLOW_DISPOSABLE_POSTGRES_TEST!=='true'||url.hostname!=='127.0.0.1'||url.pathname!=='/deco_test'||!['postgres:','postgresql:'].includes(url.protocol))throw Error('Explicit disposable localhost deco_test database required.')
+}else{
+ if(!process.env.DATABASE_URL?.includes('integration-test'))throw Error('Disposable SQLite test database required.')
+ const integrationDb=path.resolve(process.env.DATABASE_URL.replace(/^file:/,''))
+ rmSync(integrationDb,{force:true});rmSync(integrationDb+'-shm',{force:true});rmSync(integrationDb+'-wal',{force:true})
+}
 const payload=await cms()
 const category=await payload.create({collection:'categories',data:{name:'Catégorie FICTIVE active',slug:'integration-active-'+randomUUID(),active:true,sortOrder:1},overrideAccess:true})
 const productCollection=await payload.create({collection:'collections',data:{name:'Collection FICTIVE active',slug:'integration-active-'+randomUUID(),active:true,sortOrder:1},overrideAccess:true})

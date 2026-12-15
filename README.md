@@ -2,6 +2,8 @@
 
 Projet Next.js 16.5.1 + Payload CMS 3.95.0, App Router et TypeScript. Les maquettes V4 validées ont été réunies en routes HTML initiales, avec leurs interactions, styles et monogramme. Les nouveaux écrans boutique/panier/checkout s'appuient sur les produits du CMS. Aucun tarif, stock, produit vendable de démonstration, numéro de téléphone de marque, domaine officiel ni client réel n'est livré.
 
+Pour la connexion PostgreSQL Supabase et son inspection en lecture seule, voir [supabase/README.md](supabase/README.md).
+
 ## Lancer localement (parcours rapide)
 
 Node.js 22.23.5+, 24.22.3+ ou 26.13.1+ (selon les versions maintenues prises en charge par Payload), npm. Le package-lock est fourni. Depuis le dossier extrait :
@@ -62,14 +64,14 @@ npm run test:integration
 - src/app/(payload) : administration et API native de Payload.
 - src/app/api/store : API publique filtrée (produits, commandes, leads).
 - src/payload.config.ts : Users avec rôles, Categories, Collections, Products, Media, Orders, Leads, Articles et le global SiteSettings (navigation, pied de page, signature et SEO par défaut). Les relations produit-catégorie et produit-collections sont disponibles dans l'admin.
-- src/migrations : migrations PostgreSQL initiale, rôles, idempotence B2B, Articles et SiteSettings versionnées depuis le schéma Payload. Elles sont versionnées mais n'ont pas encore été appliquées sur PostgreSQL/Supabase.
+- src/migrations : migrations PostgreSQL Payload versionnées et vérifiées sur PostgreSQL 17 local. La procédure hébergée figure dans [supabase/README.md](supabase/README.md).
 - src/lib/domain.mjs : validation, normalisation téléphonique, calcul prix, transitions.
 - src/components : composants commerce, coquille, page éditoriale et champ WhatsApp.
 
 ## Avant production
 - Renseigner vrais produits, tarifs et informations de livraison/paiement. Valider le statut des références, droits visuels et contenus ; la fiche pilier concept reste noindex.
 - Valider coordonnées, mentions légales, politique de confidentialité, consentement et formalités CNDP applicables. Les mentions actuelles sont des brouillons et bloquent la mise en service ; LEGAL_READY ne doit être activé qu'après contrôle.
-- Déployer avec DB_DRIVER=postgres, DATABASE_URL, PAYLOAD_SECRET fort, SITE_URL=https://domaine-final. Générer/revoir les migrations PostgreSQL puis appliquer sur staging et production. Aucun schéma PostgreSQL n'a été testé sur un serveur réel dans cette livraison.
+- Déployer avec DB_DRIVER=postgres, DATABASE_URL, PAYLOAD_SECRET fort, SITE_URL=https://domaine-final. Les migrations ont été testées localement sur PostgreSQL 17. Faire valider la base hébergée et la procédure de migration avant production.
 - Prévoir stockage médias durable (volume sauvegardé ou adapter S3), sauvegardes DB et restauration, TLS, secrets hébergeur et limitation de débit distribuée au proxy. Le limiteur mémoire du code est un garde de développement, pas un dispositif distribué.
 - Activer ENABLE_ORDERS / ENABLE_LEADS puis SITE_INDEXABLE=true uniquement après validation. Rebuild des pages statiques après modification de configuration.
 - Installer un vrai adaptateur email pour récupération de compte si souhaitée ; aucun email de commande ni message WhatsApp automatique n'est prévu.

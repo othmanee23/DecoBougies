@@ -1,9 +1,11 @@
 # Déploiement — guide opératoire
 
+La procédure de connexion Supabase et la protection des tables Payload sont décrites dans [supabase/README.md](supabase/README.md). Les migrations ont été vérifiées sur PostgreSQL 17 local et jetable. La connexion et les migrations hébergées restent à vérifier après approbation du propriétaire.
+
 ## État vérifié
 
 - L'application compile localement avec Next.js 16.5.1, Payload 3.95.0 et Node 22.23.5. La recette actuelle utilise uniquement SQLite.
-- Le dépôt déclare PostgreSQL via `@payloadcms/db-postgres` et contient sept migrations versionnées : schéma initial, rôles, idempotence des leads, journal éditorial, réglages du site, navigation de la boutique et pages V4 administrables. Elles n'ont pas été exécutées sur PostgreSQL; aucune connexion Supabase, stockage objet, hôte Node, domaine ou Cloudflare n'a été vérifié.
+- Le dépôt contient huit migrations versionnées pour Payload, dont la protection des tables contre les rôles de l'API publique Supabase. Elles ont été exécutées sur PostgreSQL 17 local. La connexion Supabase hébergée, le stockage objet, l'hôte Node, le domaine et Cloudflare restent à vérifier.
 - Aucun environnement ne doit être traité comme prêt pour la production tant que ses prérequis de données, sécurité, contenu légal et infrastructure ne sont pas confirmés.
 
 ## Architecture visée (à valider sur le compte réel)
@@ -30,7 +32,7 @@ Cloudflare ne doit pas être choisi comme runtime Payload par simple analogie av
 
 ## Migrations PostgreSQL
 
-Les migrations `20261213_203233_bootstrap_payload_schema`, `20261213_204153_add_admin_catalogue_commerce_roles`, `20261213_205300_add_lead_idempotency` et `20261213_210500_add_editorial_articles` créent le schéma initial, rôles, idempotence des leads et articles. Les migrations `20261214_021227_add_site_settings`, `20261214_021401_add_shop_navigation` et `20261214_134000_add_legacy_pages` ajoutent le global SiteSettings, son menu boutique et les pages éditoriales V4 administrables. Les sept sont enregistrées dans `src/migrations/index.ts`. Le `down` initial supprime les tables: **la séquence est destructive en rollback et ne doit être appliquée qu'à un projet staging confirmé comme neuf, ou après sauvegarde et revue adaptée.** Elle n'a pas été appliquée/testée sur PostgreSQL. Ne pas lancer `migrate:fresh`, `migrate:refresh` ou `migrate:reset` sur des données utiles.
+Les sept premières migrations créent le schéma Payload, les rôles, les articles, les réglages et les pages éditoriales. La huitième protège les tables contre les rôles de l'API publique Supabase. Elles sont enregistrées dans `src/migrations/index.ts` et ont été exécutées sur PostgreSQL 17 local. Le `down` initial supprime les tables. La migration de protection refuse une inversion automatique. **Avant toute application hébergée, vérifier le schéma, la sauvegarde et obtenir l'accord du propriétaire.** Ne pas lancer `migrate:fresh`, `migrate:refresh` ou `migrate:reset` sur des données utiles.
 
 Après attribution d'un projet staging jetable et du mode de connexion adapté :
 
@@ -55,7 +57,7 @@ npm run build
 npm run start
 ```
 
-Le script `build` choisit `next build --webpack`, car c'est la voie de compilation Next 16 vérifiée pour ce projet. Dans un environnement PostgreSQL, omettre `ALLOW_LOCAL_SQLITE=true`; le garde de production bloque SQLite. La CI actuelle vérifie uniquement SQLite local et ne se connecte pas à un vrai staging.
+Le script `build` choisit `next build --webpack`, car c'est la voie de compilation Next 16 vérifiée pour ce projet. Dans un environnement PostgreSQL, omettre `ALLOW_LOCAL_SQLITE=true`. La CI utilise SQLite et un service PostgreSQL 17 jetable. Elle ne se connecte à aucun projet Supabase hébergé.
 
 ## Exploitation, cache et récupération
 
