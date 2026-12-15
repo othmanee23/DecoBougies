@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 const projectRoot = path.dirname(fileURLToPath(import.meta.url))
 
 export default withPayload({
+  distDir: process.env.E2E_NEXT_DIST === 'true' ? '.next-e2e' : '.next',
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: { root: projectRoot },
