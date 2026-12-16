@@ -1,6 +1,6 @@
 # QA and verification record
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 
 ## PostgreSQL verification on 2026-12-15
 
@@ -8,7 +8,7 @@ Updated: 2026-12-15
 - Simulated Supabase API roles and default grants. `scripts/check-postgres-security.sql` passed after migration.
 - Ran `npm run test:integration` against the isolated `deco_test` database with fictional records. Order, lead, role and publication checks passed.
 - Typecheck, 11 unit tests, Playwright 8/8 and the Webpack production build passed. Lint reported the 16 existing warnings and no errors after removing an unused migration argument.
-- The hosted Supabase project has not been connected or modified. Its schema, storage and runtime behavior remain unverified.
+- 2026-12-16 — Ran `node --env-file=.env.supabase.local scripts/inspect-supabase.mjs` with the Supabase CA. PostgreSQL 17.12 returned zero public tables. A separate verify-full read-only catalog check found zero public relations and types, schema creation permission and both API roles. CLI backup listing showed two completed physical backups with point-in-time recovery disabled. Restore, hosted migrations, storage and application runtime remain unverified.
 
 ## Environment
 
