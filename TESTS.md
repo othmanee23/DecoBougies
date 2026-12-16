@@ -8,7 +8,12 @@ Updated: 2026-12-16
 - Simulated Supabase API roles and default grants. `scripts/check-postgres-security.sql` passed after migration.
 - Ran `npm run test:integration` against the isolated `deco_test` database with fictional records. Order, lead, role and publication checks passed.
 - Typecheck, 11 unit tests, Playwright 8/8 and the Webpack production build passed. Lint reported the 16 existing warnings and no errors after removing an unused migration argument.
-- 2026-12-16 — Ran `node --env-file=.env.supabase.local scripts/inspect-supabase.mjs` with the Supabase CA. PostgreSQL 17.12 returned zero public tables. A separate verify-full read-only catalog check found zero public relations and types, schema creation permission and both API roles. CLI backup listing showed two completed physical backups with point-in-time recovery disabled. Restore, hosted migrations, storage and application runtime remain unverified.
+- 2026-12-16 — Ran `node --env-file=.env.supabase.local scripts/inspect-supabase.mjs` with the Supabase CA. PostgreSQL 17.12 returned zero public tables. A separate verify-full read-only catalog check found zero public relations and types, schema creation permission and both API roles. CLI backup listing showed two completed physical backups with point-in-time recovery disabled. Restore, storage and hosted application runtime remain unverified.
+
+## Production migration and local preview on 2026-12-16
+
+- After approval, rechecked the empty schema and completed backups. Ran the eight registered Payload `up` functions via Drizzle on one PostgreSQL client in one transaction, recording each name in `payload_migrations` as batch 1. Verified the names in order and the access checks before commit and again in a fresh read-only session with TLS hostname verification. All 24 public tables had RLS enabled. Neither anon nor authenticated had the checked table or sequence privileges. No demo data was imported.
+- Local Chromium returned HTTP 200 for /, /boutique (four demo products) and /admin on 127.0.0.1 port 3017. The preview uses a separate copy of the SQLite demo with section_name populated from block_name or a fallback label. The original demo requires a schema update before reuse.
 
 ## Environment
 

@@ -6,9 +6,9 @@ Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/ot
 
 ## Current state
 
-- DONE — CLI linked to production and read-only PostgreSQL access verified over TLS. No production writes. PR [#3](https://github.com/othmanee23/DecoBougies/pull/3) passed both CI jobs on `0d8da9d` in run `49666820245`.
+- DONE — CLI linked to production and read-only PostgreSQL access verified over TLS. The owner subsequently approved the eight migrations. PR [#3](https://github.com/othmanee23/DecoBougies/pull/3) passed both CI jobs on `0d8da9d` in run `49666820245`.
 - DONE: eight migrations and application integration tests passed on disposable PostgreSQL 17. Simulated Supabase API roles cannot read Payload tables. CI now repeats these checks.
-- BLOCKED pending owner approval for the eight production migrations. Recheck the empty public schema and recovery options immediately before execution. Stop on drift or failure. The final security migration has no automatic downgrade.
+- DONE — All eight production migrations committed as batch 1 on 2026-12-16. Fresh TLS session verified 24 protected tables and zero table or sequence privileges for the two API roles checked. No production seed or deployment. The final security migration has no automatic downgrade.
 
 - The source archive has been imported at the repository root. The supplied `AGENTS.md` is followed and included in the project.
 - Confirmed intended origin from the owner-linked browser session: `https://github.com/othmanee23/DecoBougies.git`. GitHub showed this repository empty when checked. The local `origin` now points there.
