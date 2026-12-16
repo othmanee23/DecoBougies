@@ -20,7 +20,7 @@ The owner must supply these through the private environment file, or authorize c
 
 ## Status
 
-Compatibility review complete. No storage integration code is enabled, no bucket or S3 key has been created, and no additional production migration has run. PR #3 merged to main as `aa88745` after both CI jobs passed. UI/UX remains unfinished and is tracked separately in UI-UX-REVIEW.md.
+The owner approved key creation and storage setup. The private deco-media bucket and server S3 credential were created, saved to the ignored environment file, and verified by an S3 bucket listing. Images are restricted to JPEG, PNG, WebP and AVIF. Payload integration is opt-in through MEDIA_STORAGE=s3. The generated migration 20261216_131003 adds nullable prefix and _objectkey columns to media. Production migration approval remains pending. PR #3 merged to main as `aa88745` after both CI jobs passed. UI/UX remains unfinished and is tracked separately in UI-UX-REVIEW.md.
 
 References
 

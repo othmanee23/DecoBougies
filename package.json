@@ -21,13 +21,15 @@
     "seed:local": "node --env-file=.env --import tsx scripts/seed-local.ts && npm run import:pages",
     "import:pages": "node --env-file=.env --import tsx scripts/import-legacy-pages.ts",
     "test:e2e": "playwright test",
-    "inspect:supabase": "node scripts/inspect-supabase.mjs"
+    "inspect:supabase": "node scripts/inspect-supabase.mjs",
+    "test:storage": "node --import tsx scripts/test-media-storage.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.95.0",
     "@payloadcms/db-sqlite": "3.95.0",
     "@payloadcms/next": "3.95.0",
     "@payloadcms/richtext-lexical": "3.95.0",
+    "@payloadcms/storage-s3": "3.95.0",
     "@payloadcms/ui": "3.95.0",
     "dompurify": "3.5.1",
     "graphql": "^16.11.0",
