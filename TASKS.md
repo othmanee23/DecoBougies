@@ -1,10 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-16
-Branch: `feat/supabase-production-connection`
+Branch: `fix/durable-media-storage`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
+
+- TODO — UI/UX remains unfinished. The owner reported many issues and deferred fixes while infrastructure continues. Complete [UI-UX-REVIEW.md](UI-UX-REVIEW.md) and obtain visual acceptance before launch.
+- DONE — PR #3 merged as `aa88745` after full CI success on `9dda236`.
+- IN PROGRESS — Persistent media compatibility reviewed. See [STORAGE-PLAN.md](STORAGE-PLAN.md). Hosted integration needs S3 configuration and an approved private bucket. The adapter adds fields requiring an additional reviewed migration.
 
 - DONE — CLI linked to production and read-only PostgreSQL access verified over TLS. The owner subsequently approved the eight migrations. PR [#3](https://github.com/othmanee23/DecoBougies/pull/3) passed both CI jobs on `0d8da9d` in run `49666820245`.
 - DONE: eight migrations and application integration tests passed on disposable PostgreSQL 17. Simulated Supabase API roles cannot read Payload tables. CI now repeats these checks.

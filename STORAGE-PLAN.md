@@ -1,0 +1,30 @@
+# Persistent media storage
+
+## Proposed implementation
+
+Use Supabase Storage through the Payload 3.95.0 S3 adapter. Keep local filesystem uploads for SQLite development. The production project currently has no buckets, confirmed with the CLI storage listing on 2026-12-16.
+
+- Create a private bucket named `deco-media` after owner approval.
+- Keep uploads on the server through authenticated Payload administration. Serve catalogue images through Payload's media route and existing collection read access.
+- Keep S3 credentials in the deployment secret manager. For local configuration work, use the ignored `.env.storage.local` file. Never put credentials in public environment variables or Git.
+- Match the adapter version to Payload 3.95.0. Its implementation adds prefix and object key fields. Generate and review the corresponding PostgreSQL migration before enabling storage. This is additional to the eight migrations already applied.
+- Preserve original images and generated card/large variants. Verify upload, retrieval, replacement, deletion and persistence across restart on isolated storage with fictional files.
+- Verify anonymous upload rejection and existing Payload role restrictions. Test failures with unavailable storage and ensure media records are not falsely reported as uploaded.
+- Take a reviewed backup before the additional production migration. Existing production media data must be inventoried before any transfer.
+
+## Required configuration
+
+The S3 configuration in the Supabase dashboard provides endpoint, region, Access Key ID and Secret Access Key. The database password cannot authenticate S3 requests.
+
+The owner must supply these through the private environment file, or authorize creating a server credential through the dashboard. The production bucket and further migration require approval of the prepared change before execution under AGENTS.md.
+
+## Status
+
+Compatibility review complete. No storage integration code is enabled, no bucket or S3 key has been created, and no additional production migration has run. PR #3 merged to main as `aa88745` after both CI jobs passed. UI/UX remains unfinished and is tracked separately in UI-UX-REVIEW.md.
+
+References
+
+- [Supabase S3 authentication](https://supabase.com/docs/guides/storage/s3/authentication)
+- [Payload and Supabase integration](https://payloadcms.com/posts/guides/setting-up-payload-with-supabase-for-your-nextjs-app-a-step-by-step-guide)
+
+The installed adapter types and source for version 3.95.0 were inspected because current Payload documentation also describes the different version 4 configuration.
