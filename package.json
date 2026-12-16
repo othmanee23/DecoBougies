@@ -20,7 +20,8 @@
     "setup:local": "node scripts/setup-local.mjs",
     "seed:local": "node --env-file=.env --import tsx scripts/seed-local.ts && npm run import:pages",
     "import:pages": "node --env-file=.env --import tsx scripts/import-legacy-pages.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "inspect:supabase": "node scripts/inspect-supabase.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.95.0",
@@ -33,6 +34,7 @@
     "jsdom": "28.0.0",
     "next": "16.5.1",
     "payload": "3.95.0",
+    "pg": "8.20.0",
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "sharp": "0.35.6"
@@ -45,6 +47,7 @@
     "@types/react-dom": "^19.1.7",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
+    "supabase": "^3.6.0",
     "tsx": "4.23.15",
     "typescript": "^5.9.2"
   },

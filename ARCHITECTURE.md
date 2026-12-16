@@ -48,7 +48,7 @@ Les pages V4 historiques sont importées dans la collection admin-only `legacy-p
 - Aucun envoi WhatsApp automatique. Le lien admin ne transmet pas l'adresse ou les données de commande dans le texte prérempli. Aucune carte bancaire et aucune donnée client conservée dans le panier.
 - Activer les parcours de collecte seulement après validation des mentions, destinataires, durées, formalités CNDP et hébergement. Aucune durée de conservation n'est présumée; les durées de rétention/suppression des commandes et leads restent à définir par le propriétaire avec son conseil. Procédure de restauration DB et gestion des droits à mettre en place. Pour l'accès aux données par l'équipe, utiliser des comptes nominatifs et revoir les rôles si plusieurs opérateurs.
 - Déploiement recommandé : serveur Node avec PostgreSQL managé, stockage média persistant, HTTPS et proxy. Migration et sauvegarde validées en staging avant production.
-- Guide opératoire et état réellement vérifié : [DEPLOYMENT.md](DEPLOYMENT.md). L'architecture cible n'est pas une preuve de mise en service; aucune connexion PostgreSQL/Supabase n'est configurée ni testée dans cette livraison.
+- Guide opératoire et état réellement vérifié : [DEPLOYMENT.md](DEPLOYMENT.md). Les migrations et les parcours de données ont été vérifiés sur PostgreSQL 17 local. La connexion au projet Supabase hébergé reste à vérifier. Voir [la procédure Supabase](supabase/README.md).
 
 ## 7. Priorités de mise en service
 1. Démarrer le projet et créer le compte admin.

@@ -1,6 +1,19 @@
 # QA and verification record
 
-Updated: 2026-12-14
+Updated: 2026-12-16
+
+## PostgreSQL verification on 2026-12-15
+
+- Ran `npm run payload -- migrate` against two disposable PostgreSQL 17 databases. All eight migrations passed.
+- Simulated Supabase API roles and default grants. `scripts/check-postgres-security.sql` passed after migration.
+- Ran `npm run test:integration` against the isolated `deco_test` database with fictional records. Order, lead, role and publication checks passed.
+- Typecheck, 11 unit tests, Playwright 8/8 and the Webpack production build passed. Lint reported the 16 existing warnings and no errors after removing an unused migration argument.
+- 2026-12-16 — Ran `node --env-file=.env.supabase.local scripts/inspect-supabase.mjs` with the Supabase CA. PostgreSQL 17.12 returned zero public tables. A separate verify-full read-only catalog check found zero public relations and types, schema creation permission and both API roles. CLI backup listing showed two completed physical backups with point-in-time recovery disabled. Restore, storage and hosted application runtime remain unverified.
+
+## Production migration and local preview on 2026-12-16
+
+- After approval, rechecked the empty schema and completed backups. Ran the eight registered Payload `up` functions via Drizzle on one PostgreSQL client in one transaction, recording each name in `payload_migrations` as batch 1. Verified the names in order and the access checks before commit and again in a fresh read-only session with TLS hostname verification. All 24 public tables had RLS enabled. Neither anon nor authenticated had the checked table or sequence privileges. No demo data was imported.
+- Local Chromium returned HTTP 200 for /, /boutique (four demo products) and /admin on 127.0.0.1 port 3017. The preview uses a separate copy of the SQLite demo with section_name populated from block_name or a fallback label. The original demo requires a schema update before reuse.
 
 ## Environment
 
@@ -63,4 +76,6 @@ npm run test:e2e
 ALLOW_LOCAL_SQLITE=true npm run build
 ```
 
-The browser suite binds its isolated test server to `127.0.0.1:3000` (the repository sandbox does not permit wildcard host binding) and creates its dedicated SQLite database in the OS temp directory. It exercises the real Payload admin UI for first-user setup/login, product CRUD, taxonomy and relationships, order status/history/fees/notes, lead management and media upload. The responsive homepage test saves `test-results/home-desktop.png` and `test-results/home-mobile.png`; those generated artifacts are ignored by Git. It checks hero contrast, keyboard focus, image alternatives, reduced-motion styles and horizontal overflow at 390, 768 and 1280 pixels. On 2026-12-14 the full suite passed 8/8 under Node 22.23.5, including admin SiteSettings persistence/rendering, route widths, browser console/first-party 5xx checks and lab metrics. Latest local synthetic sample: LCP 88 ms, CLS 0.000; this is not field data. Typecheck, 11 unit tests, lint (16 existing warnings), isolated SQLite integration and production build passed after security changes. The development server logged React destination-stream write errors during interrupted route transitions; browser assertions passed. Local Payload's default email adapter logs reset emails to console; production uses the new rejecting adapter until a real email service is configured.
+The browser suite binds its isolated test server to `127.0.0.1:3107` with its own `.next-e2e` directory (the repository sandbox does not permit wildcard host binding) and creates its dedicated SQLite database in the OS temp directory. It exercises the real Payload admin UI for first-user setup/login, product CRUD, taxonomy and relationships, order status/history/fees/notes, lead management and media upload. The responsive homepage test saves `test-results/home-desktop.png` and `test-results/home-mobile.png`; those generated artifacts are ignored by Git. It checks hero contrast, keyboard focus, image alternatives, reduced-motion styles and horizontal overflow at 390, 768 and 1280 pixels. On 2026-12-14 the full suite passed 8/8 under Node 22.23.5, including admin SiteSettings persistence/rendering, route widths, browser console/first-party 5xx checks and lab metrics. Latest local synthetic sample: LCP 88 ms, CLS 0.000; this is not field data. Typecheck, 11 unit tests, lint (16 existing warnings), isolated SQLite integration and production build passed after security changes. The development server logged React destination-stream write errors during interrupted route transitions; browser assertions passed. Local Payload's default email adapter logs reset emails to console; production uses the new rejecting adapter until a real email service is configured.
+
+- 2026-12-15: CI exposed an implicit Payload filter selection. The browser test now selects Reference explicitly and waits for both query values. Full local browser suite passed 8/8 before the additional URL assertions, and the focused checkout/admin test passed with those assertions. The test server uses an independent build directory, port and temporary database.

@@ -3,9 +3,9 @@ import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 
-const baseURL = 'http://127.0.0.1:3000'
+const baseURL = 'http://127.0.0.1:3107'
 const testSecret = 'playwright-only-secret-not-for-production'
-const testDatabaseURL = pathToFileURL(path.join(tmpdir(), 'deco-bougies-playwright-test.db')).href
+const testDatabaseURL = pathToFileURL(path.join(tmpdir(), 'deco-bougies-playwright-test-ci.db')).href
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -20,11 +20,12 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'node ./node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3000',
+  command: 'node ./node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3107',
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
     env: {
+      E2E_NEXT_DIST: 'true',
       NODE_ENV: 'development',
       DB_DRIVER: 'sqlite',
       DATABASE_URL: testDatabaseURL,

@@ -1,7 +1,8 @@
 node_modules
 .next
-.env
-.env.local
+.next-e2e
+.env*
+!.env.example
 *.db
 *.db-shm
 *.db-wal

@@ -59,7 +59,7 @@ assertProductionEnvironment(process.env)
 if(process.env.NODE_ENV==='production'&&process.env.DB_DRIVER!=='postgres'&&process.env.ALLOW_LOCAL_SQLITE!=='true')throw new Error('Production: configurez PostgreSQL.')
 export default buildConfig({
  secret:process.env.PAYLOAD_SECRET||'',
- db:local?sqliteAdapter({client:{url:process.env.DATABASE_URL||'file:./deco-local.db'}}):postgresAdapter({pool:{connectionString:process.env.DATABASE_URL||''}}),
+ db:local?sqliteAdapter({client:{url:process.env.DATABASE_URL||'file:./deco-local.db'}}):postgresAdapter({push:false,pool:{connectionString:process.env.DATABASE_URL||'',max:5}}),
  editor:lexicalEditor(),sharp,email:process.env.NODE_ENV==='production'?blockedProductionEmailAdapter:undefined,admin:{user:'users',importMap:{baseDir:dirname},meta:{titleSuffix:' | Déco Bougies'}},
  collections:[Users,Categories,Collections,Products,Media,Orders,Leads,Articles,LegacyPages],globals:[SiteSettings],
  typescript:{outputFile:path.resolve(dirname,'payload-types.ts')},

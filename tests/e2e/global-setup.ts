@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { extractPageSections } from '../../src/lib/sanitize-page-html'
 
 export default async function globalSetup() {
-  const databaseURL = pathToFileURL(path.join(os.tmpdir(), 'deco-bougies-playwright-test.db')).href
+  const databaseURL = pathToFileURL(path.join(os.tmpdir(), 'deco-bougies-playwright-test-ci.db')).href
   if (!databaseURL.includes('playwright-test') || process.env.DB_DRIVER === 'postgres' || process.env.NODE_ENV === 'production') {
     throw new Error('E2E setup requires its isolated local SQLite database.')
   }
@@ -15,7 +15,7 @@ export default async function globalSetup() {
   process.env.DB_DRIVER = 'sqlite'
   process.env.DATABASE_URL = databaseURL
   process.env.PAYLOAD_SECRET = 'playwright-only-secret-not-for-production'
-  process.env.SITE_URL = 'http://127.0.0.1:3000'
+  process.env.SITE_URL = 'http://127.0.0.1:3107'
   process.env.ENABLE_ORDERS = 'true'
   process.env.ENABLE_LEADS = 'true'
   process.env.LEGAL_READY = 'false'

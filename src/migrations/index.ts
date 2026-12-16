@@ -5,6 +5,7 @@ import * as migration_20261213_210500_add_editorial_articles from './20261213_21
 import * as migration_20261214_021227_add_site_settings from './20261214_021227_add_site_settings';
 import * as migration_20261214_021401_add_shop_navigation from './20261214_021401_add_shop_navigation';
 import * as migration_20261214_134000_add_legacy_pages from './20261214_134000_add_legacy_pages';
+import * as migration_20261215_220000_protect_payload_tables from './20261215_220000_protect_payload_tables';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261214_134000_add_legacy_pages.up,
     down: migration_20261214_134000_add_legacy_pages.down,
     name: '20261214_134000_add_legacy_pages'
+  },
+  {
+    up: migration_20261215_220000_protect_payload_tables.up,
+    down: migration_20261215_220000_protect_payload_tables.down,
+    name: '20261215_220000_protect_payload_tables'
   },
 ];
