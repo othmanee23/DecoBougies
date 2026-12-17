@@ -1,6 +1,14 @@
 # QA and verification record
 
-Updated: 2026-12-16
+Updated: 2026-12-17
+
+## Final production storage migration — 2026-12-17
+
+- Owner explicitly approved migration `20261216_131003_add_media_storage`. Implementation PR #4 merged as `ceca6fa`; both CI jobs passed in run `49805165121`.
+- `SUPABASE_TELEMETRY_DISABLED=1 SUPABASE_NO_UPDATE_NOTIFIER=1 node_modules/.bin/supabase backups list --remote=xbwizazeuphdubjmqoar` confirmed a completed physical backup at `2026-12-17T05:37:48.756Z`. PITR is disabled; no restore was performed.
+- Executed Node 22.23.5 with `--env-file=.env.supabase.local --import tsx --input-type=module` and the Supabase CA. The inline runner asserted the exact production session-pooler endpoint, used `sslmode=verify-full`, checked the first eight names and absent storage columns, locked migration history, and invoked the registered ninth `up` through Drizzle in one transaction. Recorded batch 2; no other migrations ran.
+- A fresh read-only connection verified all nine names match the repository registry. Both new columns are nullable varchar; `prefix` defaults to an empty string. Media row count remained zero. All 24 public tables retain RLS; neither `anon` nor `authenticated` has the checked table or sequence privileges. The `deco-media` bucket remains private.
+- No test fixtures, uploads, resets or app initialization ran against production. Hosted media upload/download behavior still requires the approved application deployment. The migration is additive; its reviewed down function removes the two columns, so any future rollback must preserve object metadata first.
 
 ## PostgreSQL verification on 2026-12-15
 
