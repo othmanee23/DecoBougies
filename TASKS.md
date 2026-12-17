@@ -1,14 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
-Updated: 2026-12-16
-Branch: `fix/durable-media-storage`
+Updated: 2026-12-17
+Branch: `fix/record-production-storage`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
 
 - TODO — UI/UX remains unfinished. The owner reported many issues and deferred fixes while infrastructure continues. Complete [UI-UX-REVIEW.md](UI-UX-REVIEW.md) and obtain visual acceptance before launch.
 - DONE — PR #3 merged as `aa88745` after full CI success on `9dda236`.
-- IN PROGRESS — Persistent media compatibility reviewed. See [STORAGE-PLAN.md](STORAGE-PLAN.md). The private bucket and S3 credential are configured and read access verified. Local storage lifecycle tests passed. Additional media migration approval and CI are pending.
+- DONE — Storage implementation PR [#4](https://github.com/othmanee23/DecoBougies/pull/4) merged as `ceca6fa` after both CI jobs passed (run `49805165121`). Private bucket/S3 credential configured; isolated storage lifecycle passed. Owner-approved ninth production migration applied and verified on 2026-12-17; see TESTS.md. Hosted application upload verification awaits deployment.
 
 - DONE — CLI linked to production and read-only PostgreSQL access verified over TLS. The owner subsequently approved the eight migrations. PR [#3](https://github.com/othmanee23/DecoBougies/pull/3) passed both CI jobs on `0d8da9d` in run `49666820245`.
 - DONE: eight migrations and application integration tests passed on disposable PostgreSQL 17. Simulated Supabase API roles cannot read Payload tables. CI now repeats these checks.
@@ -71,7 +71,7 @@ Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/ot
 
 - [ ] BLOCKED — execute and verify the seven reviewed Payload/PostgreSQL migrations on authorized isolated PostgreSQL/Supabase staging; SQLite does not verify PostgreSQL runtime compatibility.
 - [ ] BLOCKED — verify migrations, persistence and production-like behavior on isolated PostgreSQL/Supabase staging; requires the project and credentials.
-- [ ] BLOCKED — select/validate durable media storage; only local filesystem storage exists and no storage account/provider was supplied.
+- [x] Select and validate Supabase S3 media storage: isolated lifecycle passed, private production bucket configured, ninth production migration verified. Hosted application media journey remains a deployment gate.
 - [x] Document production/staging secrets, migration steps/rollback, backups/recovery, health checks, logs, cache/privacy and deployment procedure in `DEPLOYMENT.md`; actual backups/restore and provider deployment remain unverified.
 - [ ] BLOCKED — select and test Node hosting, durable storage and Cloudflare integration against actual accounts/domain. No paid service or live DNS has been changed.
 
@@ -101,3 +101,5 @@ Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/ot
 - 2026-12-14: Security/privacy review adds production configuration guards (PostgreSQL URL, 32+ character Payload secret, HTTPS site URL), five-attempt/15-minute login lockout and reset token expiry/request interval, and a production email adapter that rejects sends without logging reset content. Production password reset is intentionally unavailable until a real provider is selected; local Payload console email remains a development-only caveat. Unit tests pass 11/11, typecheck and production Webpack build pass, lint passes with 0 errors/16 existing warnings, and isolated SQLite integration passes. Local Playwright passes 8/8 with LCP 88 ms, CLS 0.000 (not field metrics). GitHub run `49302395921` on `1ffcc73` hit the route sweep's 30-second limit at 33.6 seconds; raised its timeout to 90 seconds and reran. Commit `533db50` passed GitHub Actions run `49303813559`: all 14 steps succeeded, Playwright 8/8 in 2.6 minutes, build succeeded; CI lab sample LCP 536 ms and CLS 0.000 on Linux localhost (synthetic, not field data). No customer data or live services were used. Retention duration remains blocked on owner/legal facts; shared rate limiting remains dependent on deployment provider. `npm audit --json` remains network-blocked (`ENOTFOUND registry.npmjs.org`).
 
 - 2026-12-15: PostgreSQL CI passed. Browser CI failed at the order filter textbox. Made the reference field explicit, asserted applied query values, and isolated the browser server from the development server. Local browser suite passed 8/8 and focused updated test passed. Await fresh CI. Hosted inspection still requires owner credentials and sign-in.
+
+- 2026-12-17: Owner explicitly approved final storage migration. Confirmed completed physical backup at 05:37:48.756Z (PITR disabled), exact first eight migration names and absence of new columns. Applied registered `20261216_131003_add_media_storage.up` and batch-2 history entry atomically over verify-full TLS. Fresh connection verified nine ordered migration names, nullable varchar `prefix`/`_objectkey`, 24/24 RLS tables, no checked anon/authenticated table or sequence privileges, private `deco-media` bucket and unchanged media count (zero). No seeds, uploads, deployment or DNS changes. Next: approved hosting/domain and deployed media verification; UI/UX review remains unfinished.

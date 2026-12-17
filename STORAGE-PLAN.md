@@ -2,7 +2,7 @@
 
 ## Proposed implementation
 
-Use Supabase Storage through the Payload 3.95.0 S3 adapter. Keep local filesystem uploads for SQLite development. The production project currently has no buckets, confirmed with the CLI storage listing on 2026-12-16.
+Use Supabase Storage through the Payload 3.95.0 S3 adapter. Keep local filesystem uploads for SQLite development. The private production bucket `deco-media` is configured; its private flag was reverified on 2026-12-17.
 
 - Create a private bucket named `deco-media` after owner approval.
 - Keep uploads on the server through authenticated Payload administration. Serve catalogue images through Payload's media route and existing collection read access.
@@ -20,7 +20,7 @@ The owner must supply these through the private environment file, or authorize c
 
 ## Status
 
-The owner approved key creation and storage setup. The private deco-media bucket and server S3 credential were created, saved to the ignored environment file, and verified by an S3 bucket listing. Images are restricted to JPEG, PNG, WebP and AVIF. Payload integration is opt-in through MEDIA_STORAGE=s3. The generated migration 20261216_131003 adds nullable prefix and _objectkey columns to media. Production migration approval remains pending. PR #3 merged to main as `aa88745` after both CI jobs passed. UI/UX remains unfinished and is tracked separately in UI-UX-REVIEW.md.
+The owner approved key creation and storage setup. The private deco-media bucket and server S3 credential were created, saved to the ignored environment file, and verified by an S3 bucket listing. Images are restricted to JPEG, PNG, WebP and AVIF. Payload integration is opt-in through MEDIA_STORAGE=s3. The generated migration 20261216_131003 adds nullable prefix and _objectkey columns to media. The owner approved the final migration; it was applied on 2026-12-17 as batch 2. A fresh TLS connection verified all nine migration records, both columns and unchanged access controls. Storage PR #4 merged to main as `ceca6fa` after both CI jobs passed. Hosted application storage verification remains pending deployment. UI/UX remains unfinished and is tracked separately in UI-UX-REVIEW.md.
 
 References
 
