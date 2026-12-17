@@ -12,6 +12,7 @@ import { sanitizePageHtml } from './lib/sanitize-page-html'
 import { rememberLegacyPage } from './lib/legacy-page-state'
 import { assertProductionEnvironment } from './lib/server-environment'
 import { blockedProductionEmailAdapter } from './lib/production-email-adapter'
+import { mediaStorage } from './lib/media-storage'
 const dirname=path.dirname(fileURLToPath(import.meta.url))
 const role=(user:unknown)=>user&&typeof user==='object'&&'role' in user?(user as {role?:unknown}).role:null
 const hasRole=(user:unknown,roles:string[])=>roles.includes(String(role(user)))
@@ -58,6 +59,7 @@ const local=process.env.DB_DRIVER!=='postgres'
 assertProductionEnvironment(process.env)
 if(process.env.NODE_ENV==='production'&&process.env.DB_DRIVER!=='postgres'&&process.env.ALLOW_LOCAL_SQLITE!=='true')throw new Error('Production: configurez PostgreSQL.')
 export default buildConfig({
+ plugins:[mediaStorage(process.env)],
  secret:process.env.PAYLOAD_SECRET||'',
  db:local?sqliteAdapter({client:{url:process.env.DATABASE_URL||'file:./deco-local.db'}}):postgresAdapter({push:false,pool:{connectionString:process.env.DATABASE_URL||'',max:5}}),
  editor:lexicalEditor(),sharp,email:process.env.NODE_ENV==='production'?blockedProductionEmailAdapter:undefined,admin:{user:'users',importMap:{baseDir:dirname},meta:{titleSuffix:' | Déco Bougies'}},

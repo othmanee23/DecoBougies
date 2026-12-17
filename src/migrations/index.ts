@@ -6,6 +6,7 @@ import * as migration_20261214_021227_add_site_settings from './20261214_021227_
 import * as migration_20261214_021401_add_shop_navigation from './20261214_021401_add_shop_navigation';
 import * as migration_20261214_134000_add_legacy_pages from './20261214_134000_add_legacy_pages';
 import * as migration_20261215_220000_protect_payload_tables from './20261215_220000_protect_payload_tables';
+import * as migration_20261216_131003_add_media_storage from './20261216_131003_add_media_storage';
 
 export const migrations = [
   {
@@ -36,16 +37,21 @@ export const migrations = [
   {
     up: migration_20261214_021401_add_shop_navigation.up,
     down: migration_20261214_021401_add_shop_navigation.down,
-    name: '20261214_021401_add_shop_navigation'
+    name: '20261214_021401_add_shop_navigation',
   },
   {
     up: migration_20261214_134000_add_legacy_pages.up,
     down: migration_20261214_134000_add_legacy_pages.down,
-    name: '20261214_134000_add_legacy_pages'
+    name: '20261214_134000_add_legacy_pages',
   },
   {
     up: migration_20261215_220000_protect_payload_tables.up,
     down: migration_20261215_220000_protect_payload_tables.down,
-    name: '20261215_220000_protect_payload_tables'
+    name: '20261215_220000_protect_payload_tables',
+  },
+  {
+    up: migration_20261216_131003_add_media_storage.up,
+    down: migration_20261216_131003_add_media_storage.down,
+    name: '20261216_131003_add_media_storage'
   },
 ];

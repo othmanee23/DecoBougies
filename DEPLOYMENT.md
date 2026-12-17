@@ -81,3 +81,11 @@ Garder `SITE_INDEXABLE=false` et `LEGAL_READY=false` sur local/staging. N'active
 - Données catalogue réelles, modalités de livraison/paiement, textes légaux/privacy et validation CNDP applicable.
 - Fournisseur d'email transactionnel et politique de conservation/suppression des commandes et leads validés par le propriétaire/conseil compétent.
 - Identifiants GitHub valides pour publier le workflow CI/PR; le push est actuellement bloqué et décrit dans `TASKS.md`.
+
+## Supabase media configuration
+
+Use Payload's matching @payloadcms/storage-s3 3.95.0 adapter with MEDIA_STORAGE=s3 and S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY in the Node host's private secret manager. Apply 20261216_131003_add_media_storage before enabling it. The private .env.storage.local file is not automatically loaded by Next.js.
+
+The deco-media bucket is private and permits JPEG, PNG, WebP and AVIF. Downloads pass through Payload's existing media read access. Uploads stay on the server and require Payload authorization. Local development defaults to filesystem storage. Both modes include the adapter metadata fields to keep schemas consistent. A production storage outage must be resolved before accepting uploads. Existing local media requires a separately verified transfer before switching an established installation to S3.
+
+The S3 credential has project-wide bucket access and bypasses storage RLS, as explicitly approved by the owner. Keep it out of browser bundles and use only Payload's controlled server routes. Revoke the key if compromised. Rolling back the application can disable S3, but existing S3 media must remain accessible through the deployed adapter or a verified transfer. Do not drop metadata columns while objects rely on them.
