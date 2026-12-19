@@ -1,12 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-19
-Branch: `fix/ui-recovery-and-page-navigation`
+Branch: `fix/editorial-controls-readability`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
 
-- DONE (verified locally; PR integration pending) — Third UI/UX pass: homepage discovery destinations, narrow product cards, skip/current-page navigation, custom-project step focus, recoverable catalogue/order/enquiry failures and persistent quote receipt. 14/14 browser tests, 17/17 unit tests, typecheck, lint (16 existing warnings) and production build passed. New browser recovery tests use isolated fictional data and real persistence; no production requests. See UI-UX-REVIEW.md.
+- DONE (verified locally; PR integration pending) — Fourth UI/UX pass: fix catalogue-reader selector collision introduced by the third pass; verify every preview tab, next/previous, zoom and Escape. Improve faint placeholders, small mobile fields, dark date controls, focus and dialog touch targets. Final local browser suite passed 16/16; focused reader/contrast checks 2/2, unit tests 17/17, typecheck and lint (16 existing warnings) passed. Production build passed; awaiting PR CI/integration.
+
+- DONE — Third UI/UX pass merged in PR [#9](https://github.com/othmanee23/DecoBougies/pull/9) as `0d859a1`, both CI gates passed on `8048d5c` (run `50445930070`). Scope: homepage discovery destinations, narrow product cards, skip/current-page navigation, custom-project step focus, recoverable catalogue/order/enquiry failures and persistent quote receipt. 14/14 browser tests, 17/17 unit tests, typecheck, lint (16 existing warnings) and production build passed. New browser recovery tests use isolated fictional data and real persistence; no production requests. See UI-UX-REVIEW.md.
 
 - DONE — PR [#8](https://github.com/othmanee23/DecoBougies/pull/8) merged as `2e1758a` after both CI jobs passed on `4380b4c` (run `50443852921`). Second UI/UX correction: nearby cart feedback, editable bounded quantities, responsive checkout summary and quote-step focus/keyboard navigation. Full browser suite 11/11 and focused validation/consent checks passed, including actual final quote persistence; 16 unit tests, typecheck, lint (16 existing warnings) and production build passed. See UI-UX-REVIEW.md and TESTS.md. Remaining visual inventory/failure-state review continues in pass three.
 - DONE — Navigation PR [#7](https://github.com/othmanee23/DecoBougies/pull/7) merged as `b7c4f95` after both CI gates passed on `039544e` (run `50442354491`). Full local suite 9/9, unit tests 16/16, typecheck, lint (16 existing warnings) and production build passed. Mobile menu interactions were verified on all 28 templates.

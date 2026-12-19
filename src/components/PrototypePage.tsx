@@ -32,7 +32,7 @@ export async function PrototypePage({page,path}:{page:PageContent;path?:string})
  <link rel="stylesheet" href={'/pages/'+page.slug+'.css'}/>
  <link rel="stylesheet" href="/pages/common.css"/>
  <a href={`#${presentation.mainId}`} className="db-skip-link">Aller au contenu</a>
- <div data-page={page.slug} dangerouslySetInnerHTML={{__html:body}}/>
+ <div data-template={page.slug} dangerouslySetInnerHTML={{__html:body}}/>
  <LegacyPageScripts slug={page.slug}/>
  </>
 }

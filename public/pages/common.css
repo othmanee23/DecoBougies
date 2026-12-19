@@ -10,5 +10,18 @@ header .drawer.open,header .mobile-menu.open{max-height:calc(100dvh - 140px);ove
 .navlinks a[aria-current],.mobile-menu a[aria-current],.drawer a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 .db-lead-result{scroll-margin-top:110px}
 #wizard [data-step] h3{scroll-margin-top:110px}
-[data-page="produits"] .add-btn{min-height:44px}
-@media(max-width:530px){[data-page="produits"] .grid{grid-template-columns:1fr}[data-page="produits"] .item h3{font-size:24px}[data-page="produits"] .item p{font-size:16px}}
+[data-template="produits"] .add-btn{min-height:44px}
+@media(max-width:530px){[data-template="produits"] .grid{grid-template-columns:1fr}[data-template="produits"] .item h3{font-size:24px}[data-template="produits"] .item p{font-size:16px}}
+/* Match hints to each field's light/dark text instead of inheriting dark-form hints. */
+[data-template] :is(input,textarea)[placeholder]::placeholder{color:currentColor;opacity:.85}
+[data-template] .contact input[type="date"]{color-scheme:dark}
+[data-template] :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[data-template] dialog .close{min-width:44px;min-height:44px}
+[data-template] .reader :is(button){min-height:44px}
+[data-template] .reader-zoom{min-width:44px}
+@media(max-width:800px){[data-template] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){font-size:16px;min-height:44px}}
+[data-template] .preview-size{min-height:44px;padding:10px 14px;margin-bottom:12px;border:1px solid var(--ink);background:var(--ink);color:var(--iv);cursor:pointer}
+[data-template] .preview-hint{font-size:14px;margin:0 0 12px;color:var(--ink)}
+[data-template] .preview-viewport{overflow:auto;max-height:65vh;overscroll-behavior:contain}
+[data-template] .preview-viewport:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[data-template] .preview-viewport[data-zoomed="true"] img{width:1100px;max-width:none;max-height:none}
