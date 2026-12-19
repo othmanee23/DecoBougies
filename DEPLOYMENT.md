@@ -1,5 +1,10 @@
 # Déploiement — guide opératoire
 
+## Mise à jour Cloudflare — 2026-12-19
+
+Le propriétaire a choisi un aperçu temporaire sur Cloudflare. Voir [le dossier de préparation](deployment/CLOUDFLARE.md) pour le compte vérifié, les permissions manquantes et le conteneur Node. Les neuf migrations Supabase de production sont déjà appliquées (TESTS.md); le bucket privé de production est configuré. Les passages historiques ci-dessous ne remplacent pas ces résultats récents. Aucun aperçu hébergé ni domaine DécoBougies n’est encore déployé.
+
+
 La procédure de connexion Supabase et la protection des tables Payload sont décrites dans [supabase/README.md](supabase/README.md). Les migrations ont été vérifiées sur PostgreSQL 17 local et jetable. La connexion et les migrations hébergées restent à vérifier après approbation du propriétaire.
 
 ## État vérifié

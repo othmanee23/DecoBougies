@@ -1,10 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
-Updated: 2026-12-17
-Branch: `fix/record-production-storage`
+Updated: 2026-12-19
+Branch: `fix/cloudflare-preview-setup`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
+
+- DONE (local) — Owner chose Cloudflare and a temporary preview. Dashboard and CLI account match; Workers Paid is active, no DécoBougies app/domain exists. Linux amd64 container build and runtime smoke passed; 16 unit tests, typecheck and lint (16 existing warnings) pass. See [deployment/CLOUDFLARE.md](deployment/CLOUDFLARE.md). Hosted preview remains blocked below.
+- BLOCKED — Cloudflare CLI Container inventory returns 403/code 10000: existing OAuth grants cover Workers only. Need owner-approved dedicated container deployment access, usage budget, and isolated staging database/media credentials before hosted preview. No DNS, paid provisioning, shared credentials or public deployment changed.
+
 
 - TODO — UI/UX remains unfinished. The owner reported many issues and deferred fixes while infrastructure continues. Complete [UI-UX-REVIEW.md](UI-UX-REVIEW.md) and obtain visual acceptance before launch.
 - DONE — PR #3 merged as `aa88745` after full CI success on `9dda236`.
@@ -103,3 +107,5 @@ Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/ot
 - 2026-12-15: PostgreSQL CI passed. Browser CI failed at the order filter textbox. Made the reference field explicit, asserted applied query values, and isolated the browser server from the development server. Local browser suite passed 8/8 and focused updated test passed. Await fresh CI. Hosted inspection still requires owner credentials and sign-in.
 
 - 2026-12-17: Owner explicitly approved final storage migration. Confirmed completed physical backup at 05:37:48.756Z (PITR disabled), exact first eight migration names and absence of new columns. Applied registered `20261216_131003_add_media_storage.up` and batch-2 history entry atomically over verify-full TLS. Fresh connection verified nine ordered migration names, nullable varchar `prefix`/`_objectkey`, 24/24 RLS tables, no checked anon/authenticated table or sequence privileges, private `deco-media` bucket and unchanged media count (zero). No seeds, uploads, deployment or DNS changes. Next: approved hosting/domain and deployed media verification; UI/UX review remains unfinished.
+
+- 2026-12-19: Cloudflare dashboard inventory and cf 1.2.0 authentication verified. Existing token cannot list Containers (403/code 10000). Prepared secret-excluding Docker context, digest-pinned Node 22.23.5 image, opt-in standalone output, two build workers and fail-closed runtime entrypoint. First emulated build was interrupted after stalling with 13 page workers; second build passed with two. `npm run test:container` passed against disposable PostgreSQL deco_test, including routes, real catalogue API, private order denial, noindex/404, restart and absence of env/database files. No production calls or hosted mutations. Scope/access/budget/staging prerequisites recorded in deployment/CLOUDFLARE.md.

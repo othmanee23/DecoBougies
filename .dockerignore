@@ -1,0 +1,14 @@
+# Allow only build inputs. Credentials, databases and uploads never enter Docker.
+**
+!package.json
+!package-lock.json
+!next.config.mjs
+!next-env.d.ts
+!tsconfig.json
+!src
+!src/**
+!public
+!public/**
+!Dockerfile
+!deployment
+!deployment/container-entrypoint.mjs

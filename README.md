@@ -79,3 +79,7 @@ npm run test:integration
 - À terme refactoriser les fragments HTML historiques en composants React métier et blocs Payload éditables ; ils sont conservés à cette étape afin de ne pas réinventer la DA V4. Les produits, leads, commandes, médias et articles sont administrables. Les maquettes V4 historiques restent versionnées en code; aucun article ni contenu éditorial n’est préchargé dans Payload.
 - Parcours d'environnements, PostgreSQL/Supabase, migrations, stockage, Cloudflare, sauvegarde et rollback : [DEPLOYMENT.md](DEPLOYMENT.md). La procédure y décrit les prérequis; aucun staging ni déploiement n'a été validé.
 - Rapports de recette SEO et performance locale : [SEO.md](SEO.md) et [PERFORMANCE.md](PERFORMANCE.md). Les mesures locales ne remplacent pas les validations d'un staging public.
+
+## Cloudflare preview
+
+See [deployment/CLOUDFLARE.md](deployment/CLOUDFLARE.md) for the inspected account, tested Linux container build, local smoke test, costs and exact hosted deployment prerequisites. The temporary preview has not been deployed.
