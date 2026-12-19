@@ -22,9 +22,9 @@ export async function PrototypePage({page,path}:{page:PageContent;path?:string})
  const mobileLinks=settings.navigation.map(item=>`<a href="${escapeHtml(item.url)}">${escapeHtml(item.label)} <span aria-hidden="true">↗</span></a>`).join('')
  const footerLinks=settings.footerLinks.map(item=>`<a href="${escapeHtml(item.url)}">${escapeHtml(item.label)}</a>`).join('')
  const body=sanitizePageHtml(source)
-  .replace(/<div class="navlinks">[\s\S]*?<\/div>/,`<div class="navlinks">${desktopLinks}</div>`)
-  .replace(/<div id="mobile-menu" class="mobile-menu">[\s\S]*?<\/div>/,`<div id="mobile-menu" class="mobile-menu">${mobileLinks}<a href="/demander-un-devis">Demander un devis <span aria-hidden="true">↗</span></a></div>`)
-  .replace(/<footer class="db-shared-footer">[\s\S]*?<\/footer>/,`<footer class="db-shared-footer"><span>Déco Bougies · ${escapeHtml(settings.tagline)}</span>${footerLinks}</footer>`)
+  .replace(/<div class="navlinks">[\s\S]*?<\/div>/,()=>`<div class="navlinks">${desktopLinks}</div>`)
+  .replace(/(<div\b(?=[^>]*\bid="(?:mobile-menu|drawer)")[^>]*>)[\s\S]*?<\/div>/,(_,opening)=>`${opening}${mobileLinks}<a href="/demander-un-devis">Demander un devis <span aria-hidden="true">↗</span></a></div>`)
+  .replace(/<footer class="db-shared-footer">[\s\S]*?<\/footer>/,()=>`<footer class="db-shared-footer"><span>Déco Bougies · ${escapeHtml(settings.tagline)}</span>${footerLinks}</footer>`)
  return <>
  <link rel="stylesheet" href={'/pages/'+page.slug+'.css'}/>
  <link rel="stylesheet" href="/pages/common.css"/>

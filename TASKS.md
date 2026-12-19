@@ -1,17 +1,21 @@
 # Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-19
-Branch: `fix/cloudflare-preview-setup`
+Branch: `fix/storefront-navigation-ux`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
+
+- DONE (local; PR integration pending) — First UI/UX correction: prevent duplicate legacy script initialization, synchronize mobile/desktop CMS navigation, and improve menu dismissal/focus/touch targets. Real-browser test passed on all 28 templates; full suite 9/9, unit tests 16/16, typecheck, lint (16 existing warnings) and production build passed. See UI-UX-REVIEW.md and TESTS.md. Next: integrate after CI, then continue the remaining visual review.
+- Local review: `http://127.0.0.1:3017`, separate ignored `deco-ui-review.db`. Earlier demo markup had already lost form controls; original databases were preserved and current pages imported only into this review copy. No production/database/provider changes.
+- DONE — Cloudflare preparation PR [#6](https://github.com/othmanee23/DecoBougies/pull/6) merged as `2efdcd3` after both CI jobs passed. The owner's $0/preparation-only limit remains in force.
 
 - DONE (local) — Owner chose Cloudflare and a temporary preview. Dashboard and CLI account match; Workers Paid is active, no DécoBougies app/domain exists. Linux amd64 container build and runtime smoke passed; 16 unit tests, typecheck and lint (16 existing warnings) pass. See [deployment/CLOUDFLARE.md](deployment/CLOUDFLARE.md). Hosted preview remains blocked below.
 - DONE — Dedicated account-scoped Workers Scripts/Containers token created after owner approval, saved privately in ignored mode-600 `.env.cloudflare.local`, expires 2027-01-18. Read-only token/container verification passed; shared default login unchanged.
 - BLOCKED BY OWNER SCOPE — Owner selected **$0 — preparation only**. No hosted deployment or paid resource provisioning is authorized. Separate staging database/media and protected preview access remain prerequisites if deployment is later approved.
 
 
-- TODO — UI/UX remains unfinished. The owner reported many issues and deferred fixes while infrastructure continues. Complete [UI-UX-REVIEW.md](UI-UX-REVIEW.md) and obtain visual acceptance before launch.
+- IN PROGRESS — UI/UX remains unfinished. Navigation defects are recorded and corrected in the first pass. Continue [UI-UX-REVIEW.md](UI-UX-REVIEW.md), including commerce and professional form states, and obtain visual acceptance before launch.
 - DONE — PR #3 merged as `aa88745` after full CI success on `9dda236`.
 - DONE — Storage implementation PR [#4](https://github.com/othmanee23/DecoBougies/pull/4) merged as `ceca6fa` after both CI jobs passed (run `49805165121`). Private bucket/S3 credential configured; isolated storage lifecycle passed. Owner-approved ninth production migration applied and verified on 2026-12-17; see TESTS.md. Hosted application upload verification awaits deployment.
 
