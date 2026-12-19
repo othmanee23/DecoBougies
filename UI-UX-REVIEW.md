@@ -1,6 +1,6 @@
 # UI/UX review in progress
 
-The owner reported numerous UI/UX issues on 2026-12-16. Visual design is not finalized. Functional tests and responsive overflow checks do not constitute visual acceptance. Infrastructure work continues first at the owner's request.
+The owner reported numerous UI/UX issues on 2026-12-16. Visual design is not finalized. Functional tests and responsive overflow checks do not constitute visual acceptance. Following infrastructure preparation, local UI/UX corrections are now in progress.
 
 ## Required before launch
 
@@ -27,3 +27,17 @@ Manual in-app browser verification confirmed the corrected mobile homepage menu 
 The active local review runs at `http://127.0.0.1:3017` with the separate SQLite review copy and `SITE_INDEXABLE=false`. Existing demo databases remain unchanged; `import:pages` is create-only and intentionally cannot repair previously saved markup. Review any older saved pages against the approved source before changing CMS content in another environment.
 
 This is a navigation correction, not final visual acceptance. The full page-by-page typography, imagery, spacing, form-state and B2C/B2B visual review above remains open. Reference imagery and business content still require owner approval.
+
+## Second pass — shopping and enquiry forms, 2026-12-19
+
+| Issue | Evidence / scope | Resolution |
+|---|---|---|
+| P1: no visible feedback after adding a product near the bottom of the shop | `/boutique`, 432px; the only notification appeared above the product grid, outside the viewport. | Feedback and a cart link now appear beside the clicked product; image links open product details. Reserved feedback space limits layout movement. |
+| P1: quantity cannot be cleared before typing a replacement | `/panier`, 432px; clearing `1` immediately restored it. Product detail used the same restrictive pattern. | Shared editable quantity control, 44px increment/decrement buttons, explicit integer/range errors. Invalid drafts are not persisted and prevent continuing/adding until corrected. |
+| P2: mobile checkout summary follows the submission button | `/checkout`, 432px; the order and delivery information appeared after all fields and consent. Desktop summary also stretched to the full form height. | Summary precedes the form in mobile DOM/reading order and sits beside it on desktop, with natural height. Inputs use 16px text; the cart action uses French wording. |
+| P1: quote steps advance offscreen and retain focus on Continue | `/demander-un-devis`, 432px; second-step heading was above the viewport after clicking Continue. | Each explicit step change focuses and reveals its heading below the sticky header; initial load does not move focus. Enter validates/advances the current step, with final consent and validation still required before persistence. |
+| P2: consent follows the send button on single-page enquiries | `/contact`, `/catalogue-professionnel`, `/professionnels` and shared form integration. | Consent is inserted before submission; the wizard keeps it inside its final step. |
+
+Evidence: `test-results/cart-feedback-mobile.png`, `checkout-390.png`, `checkout-768.png`, `checkout-1280.png`, `quote-step-mobile.png` (ignored local artifacts). Live mobile cart/checkout and captured desktop checkout/quote-step layouts were inspected. Browser tests cover quantity clearing/limits/reload, product-detail addition, responsive summary placement, focus, Enter navigation with zero premature requests, and one real persisted final quote. See TESTS.md for final regression results.
+
+No product facts, production data, database schema or hosting resources were changed. Remaining work includes the complete editorial-page visual inventory, wider form failure-state review and owner acceptance of design/content.

@@ -1,12 +1,13 @@
 # Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-19
-Branch: `fix/storefront-navigation-ux`
+Branch: `fix/commerce-form-usability`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
 
-- DONE (local; PR integration pending) — First UI/UX correction: prevent duplicate legacy script initialization, synchronize mobile/desktop CMS navigation, and improve menu dismissal/focus/touch targets. Real-browser test passed on all 28 templates; full suite 9/9, unit tests 16/16, typecheck, lint (16 existing warnings) and production build passed. See UI-UX-REVIEW.md and TESTS.md. Next: integrate after CI, then continue the remaining visual review.
+- DONE (local; PR integration pending) — Second UI/UX correction: nearby cart feedback, editable bounded quantities, responsive checkout summary and quote-step focus/keyboard navigation. Full browser suite 11/11 and focused validation/consent checks passed, including actual final quote persistence; 16 unit tests, typecheck, lint (16 existing warnings) and production build passed. See UI-UX-REVIEW.md and TESTS.md. Next: integrate after CI, then continue the remaining visual inventory/failure-state review.
+- DONE — Navigation PR [#7](https://github.com/othmanee23/DecoBougies/pull/7) merged as `b7c4f95` after both CI gates passed on `039544e` (run `50442354491`). Full local suite 9/9, unit tests 16/16, typecheck, lint (16 existing warnings) and production build passed. Mobile menu interactions were verified on all 28 templates.
 - Local review: `http://127.0.0.1:3017`, separate ignored `deco-ui-review.db`. Earlier demo markup had already lost form controls; original databases were preserved and current pages imported only into this review copy. No production/database/provider changes.
 - DONE — Cloudflare preparation PR [#6](https://github.com/othmanee23/DecoBougies/pull/6) merged as `2efdcd3` after both CI jobs passed. The owner's $0/preparation-only limit remains in force.
 

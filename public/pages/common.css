@@ -4,3 +4,4 @@
 .scene-controls button{min-height:44px}
 .drawer a:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible,.mobile-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 header .drawer.open,header .mobile-menu.open{max-height:calc(100dvh - 140px);overflow-y:auto;overscroll-behavior:contain}
+#quote-form [data-step] h2{scroll-margin-top:100px}
