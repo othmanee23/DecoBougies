@@ -122,3 +122,14 @@ To repeat the storage test, start isolated PostgreSQL with database deco_test an
 - Hosted Cloudflare compatibility, protected preview access and staging storage remain unverified. `cf auth whoami` is authenticated but `cf containers applications list` returns 403/code 10000. No Cloudflare deployment, paid provisioning, DNS changes, credential expansion or production database tests occurred.
 
 - Cloudflare credential follow-up: owner-approved dedicated token verified active and returned HTTP 200/success for the Containers application list (zero). Local secret file mode 600 and Git ignore verified. Shared OAuth untouched. Owner selected $0/preparation only; no preview provisioned.
+
+## UI discovery and recovery — 2026-12-19
+
+- `npm test`: 17/17 passed, including preservation of explicit CMS discovery destinations.
+- `npm run lint`: zero errors, 16 pre-existing warnings. `npm run typecheck` passed before browser verification.
+- `CI=true npm run test:e2e`: final full rerun passed 14/14 in 1.4 minutes. First run: 12/14 passed; two ambiguous test selectors matched Next's route announcer and multiple stored lead references. Scoped the error selector and select the exact reference created by the B2B scenario; no application checks were removed.
+- Recovery tests use an isolated SQLite database. Catalogue failure retries preserve the cart; actual order/lead persistence followed by a deliberately lost response verifies retry returns HTTP 200 and the original reference. Contact also handles an HTML 503 without losing field values. No production services or real customers were used.
+- Keyboard tests verify skip-to-content on editorial/shop/cart pages, current-page navigation, homepage destination links, 320px width, single-column product cards and custom-project wizard focus. Quote confirmation survives refresh.
+- Separate local route capture inspected status/overflow/visible image loading for 28 editorial routes at 390/768/1280px; all expected statuses, zero overflow and zero broken visible images. Screenshots and JSON inventory are ignored under `.ui-review-artifacts/`. Representative screenshots were visually inspected; full design acceptance is still open in UI-UX-REVIEW.md.
+
+- Production verification: `E2E_NEXT_DIST=true DB_DRIVER=sqlite DATABASE_URL=file:./deco-ui-review.db ALLOW_LOCAL_SQLITE=true SITE_INDEXABLE=false npm run build` passed (31 static paths plus dynamic routes), including TypeScript. Known development stream-cancellation log appeared during interrupted browser transitions; all browser assertions passed.

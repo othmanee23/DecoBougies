@@ -5,3 +5,10 @@
 .drawer a:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible,.mobile-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 header .drawer.open,header .mobile-menu.open{max-height:calc(100dvh - 140px);overflow-y:auto;overscroll-behavior:contain}
 #quote-form [data-step] h2{scroll-margin-top:100px}
+.db-skip-link{position:fixed;top:8px;left:16px;z-index:1000;transform:translateY(-200%);padding:12px 18px;background:#f4efe6;color:#29251f;border:2px solid #29251f;font:600 14px/1.5 Arial,sans-serif}
+.db-skip-link:focus{transform:none}
+.navlinks a[aria-current],.mobile-menu a[aria-current],.drawer a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.db-lead-result{scroll-margin-top:110px}
+#wizard [data-step] h3{scroll-margin-top:110px}
+[data-page="produits"] .add-btn{min-height:44px}
+@media(max-width:530px){[data-page="produits"] .grid{grid-template-columns:1fr}[data-page="produits"] .item h3{font-size:24px}[data-page="produits"] .item p{font-size:16px}}

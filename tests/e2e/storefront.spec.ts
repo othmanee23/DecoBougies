@@ -217,6 +217,7 @@ test('B2B quote form stores a distinct lead and admin can update its status and 
   await page.getByRole('button', { name: /Envoyer la demande/ }).click()
   await expect(page).toHaveURL(/merci/)
   await expect(page.getByRole('status')).toContainText(/PR-[0-9A-F]{16}/)
+  const leadReference = (await page.getByRole('status').textContent())!.match(/PR-[0-9A-F]{16}/)![0]
 
   await page.goto('/admin/login')
   await page.getByLabel(/Email/).fill('qa-admin@example.invalid')
@@ -225,7 +226,7 @@ test('B2B quote form stores a distinct lead and admin can update its status and 
   await expect(page).toHaveURL(/\/admin$/)
   await page.goto('/admin/collections/leads')
   await expect(page.getByText('Entreprise fictive E2E').first()).toBeVisible()
-  await page.getByRole('link', { name: /PR-[0-9A-F]{16}/ }).click()
+  await page.getByRole('link', { name: leadReference, exact: true }).click()
   await page.getByRole('main').getByRole('combobox').last().click()
   await page.getByRole('option', { name: 'contacted' }).click()
   await page.locator('textarea[name="internalNotes"]').fill('Suivi fictif ajouté depuis le test.')
@@ -467,6 +468,9 @@ test('quote wizard focuses each new step and supports Enter without submitting e
   expect((await savedLead).status()).toBe(201)
   await expect(page).toHaveURL(/\/merci$/)
   await expect(page.getByRole('status')).toContainText(/PR-[0-9A-F]{16}/)
+  const receipt = await page.getByRole('status').textContent()
+  await page.reload()
+  await expect(page.getByRole('status')).toHaveText(receipt!)
   expect(submissions).toBe(1)
   for (const route of ['/contact', '/catalogue-professionnel', '/professionnels']) {
     await page.goto(route)
