@@ -1,6 +1,6 @@
 # QA and verification record
 
-Updated: 2026-12-17
+Updated: 2026-12-19
 
 ## Final production storage migration — 2026-12-17
 
@@ -96,3 +96,12 @@ The browser suite binds its isolated test server to `127.0.0.1:3107` with its ow
 - Supabase S3 credentials successfully listed deco-media. The bucket is private and restricted to the four supported image MIME types. Production object upload/deletion has not been tested. Tests used isolated local services.
 
 To repeat the storage test, start isolated PostgreSQL with database deco_test and S3rver with a temporary data directory. Apply migrations using the local PostgreSQL configuration, then set MEDIA_STORAGE=s3, S3_ENDPOINT=http://127.0.0.1:59000, S3_REGION=eu-west-1, S3_BUCKET=deco-media-test and S3_ACCESS_KEY_ID/S3_SECRET_ACCESS_KEY=S3RVER. Run `NODE_ENV=test npm run test:storage` with the local DATABASE_URL and a test-only PAYLOAD_SECRET. These test credentials must never be used for production.
+
+## Cloudflare container preparation — 2026-12-19
+
+- `docker build --platform linux/amd64 -t deco-bougies:preview .` passed with Node 22.23.5, Next standalone output and two page-generation workers. The first emulated attempt with 13 workers stalled and was interrupted; unrelated containers were not stopped.
+- `npm run test:container` passed against disposable local PostgreSQL `deco_test` on host port 55439, with all nine migrations already present. It verified `/`, `/boutique`, `/admin`, `/robots.txt`, actual database catalogue reads, rejected anonymous order reads, HTTP 404, noindex, unchanged catalogue across restart, non-root execution and absence of `.env*`/database files in the runtime image. Its own temporary container was removed afterward. Fictional S3 credentials were used; uploads are not claimed as verified by this smoke test.
+- `npm test`: 16/16, including five subprocess startup rejection tests. `npm run typecheck` passed. `npm run lint`: zero errors, 16 existing warnings. `git diff --check` passed.
+- Hosted Cloudflare compatibility, protected preview access and staging storage remain unverified. `cf auth whoami` is authenticated but `cf containers applications list` returns 403/code 10000. No Cloudflare deployment, paid provisioning, DNS changes, credential expansion or production database tests occurred.
+
+- Cloudflare credential follow-up: owner-approved dedicated token verified active and returned HTTP 200/success for the Containers application list (zero). Local secret file mode 600 and Git ignore verified. Shared OAuth untouched. Owner selected $0/preparation only; no preview provisioned.

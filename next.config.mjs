@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 const projectRoot = path.dirname(fileURLToPath(import.meta.url))
 
 export default withPayload({
+  output: process.env.CONTAINER_BUILD === 'true' ? 'standalone' : undefined,
+  experimental: process.env.CONTAINER_BUILD === 'true' ? { cpus: 2 } : undefined,
   distDir: process.env.E2E_NEXT_DIST === 'true' ? '.next-e2e' : '.next',
   reactStrictMode: true,
   poweredByHeader: false,

@@ -22,7 +22,8 @@
     "import:pages": "node --env-file=.env --import tsx scripts/import-legacy-pages.ts",
     "test:e2e": "playwright test",
     "inspect:supabase": "node scripts/inspect-supabase.mjs",
-    "test:storage": "node --import tsx scripts/test-media-storage.ts"
+    "test:storage": "node --import tsx scripts/test-media-storage.ts",
+    "test:container": "node scripts/test-container.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.95.0",
