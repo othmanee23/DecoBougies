@@ -2,6 +2,14 @@
 
 Updated: 2026-12-19
 
+## Commerce and form usability — 2026-12-19
+
+- Reproduced invisible add-to-cart feedback, an uncleareable quantity input, mobile checkout summary below submission, and offscreen quote-step headings in the running local demo at 432px.
+- `CI=true npm run test:e2e -- --grep 'shopping feedback|quote wizard'`: 2/2 passed in 9.8s after correcting a wizard syntax error and making the layout check wait for completed checkout navigation. Browser assertions cover nearby feedback, clearing/retyping, upper limits, increment/decrement, invalid draft non-persistence, product-detail quantities and responsive checkout layout at 390/768/1280px.
+- `CI=true npm run test:e2e`: 11/11 passed in 1.3m, including real B2C/B2B persistence, admin workflows and all-route checks. Additional missing-project/unchecked-consent assertions then passed with `CI=true npm run test:e2e -- --grep 'quote wizard'` (1/1, 8.1s). The wizard sends zero premature requests, rejects missing fields/consent, and creates one final lead with HTTP 201 and a receipt reference.
+- `npm test`: 16/16. `npm run typecheck`: passed. `npm run lint`: zero errors, 16 existing warnings. `E2E_NEXT_DIST=true DB_DRIVER=sqlite DATABASE_URL=file:./deco-ui-review.db ALLOW_LOCAL_SQLITE=true SITE_INDEXABLE=false npm run build`: passed; 31 static paths generated. `git diff --check`: passed.
+- Inspected the live mobile cart/checkout and the generated desktop checkout and mobile quote-step screenshots. `UI-UX-REVIEW.md` lists the reproducible screenshot paths; focused subsequent runs may replace these ignored test artifacts. All tests use fictional data and isolated SQLite. No production data, migrations or hosting resources changed.
+
 ## UI navigation correction — 2026-12-19
 
 - Reproduced a real closed-after-click mobile menu at `127.0.0.1:3017`: development effect replay executed two page scripts. Deferring insertion prevents the cancelled effect from attaching handlers.

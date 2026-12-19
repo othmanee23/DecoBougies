@@ -9,10 +9,16 @@
  const cb=d.createElement('input');cb.type='checkbox';cb.required=true;cb.id='db-consent'
  const span=d.createElement('span');span.append('J’accepte le traitement de mes informations pour répondre à ma demande. ');const a=d.createElement('a');a.href='/politique-confidentialite';a.textContent='Politique de confidentialité';span.append(a);consent.append(cb,span)
  const quoteStep=form.querySelector('[data-step="2"]')
- ;(quoteStep||form).append(consent)
+ const submitButton=form.querySelector('button[type="submit"]')
+ if(quoteStep){quoteStep.append(consent);form.noValidate=true}
+ else if(submitButton)submitButton.before(consent)
+ else form.append(consent)
  const result=d.createElement('p');result.className='db-lead-result';result.setAttribute('role','status');result.hidden=true;form.append(result)
  let pending=false,activeRequestId='',activePayload=''
  form.addEventListener('submit',async e=>{
+   // Let the wizard validate/advance its current step when Enter is pressed.
+   // Hidden later fields must not block keyboard navigation through the form.
+   if(quoteStep?.hidden)return
    e.preventDefault();e.stopImmediatePropagation();if(pending)return
    if(!form.checkValidity()){form.reportValidity();return}
    const details={}
