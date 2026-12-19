@@ -8,10 +8,15 @@ Workers Paid is already active. The account subdomain is `othmane-dev.workers.de
 There is no DécoBougies application among the five existing Workers/Pages applications.
 The three connected zones belong to other projects; none will be changed for this preview.
 
-The CLI credential is valid for Workers scripts/routes, but `cf containers applications list`
-returns HTTP 403/code 10000. Container deployment permissions are not available yet.
-Do not replace or broaden the shared default credential without owner approval: other chats use it.
-Prefer a dedicated scoped deployment profile/token for this project.
+The shared default CLI credential is valid for Workers scripts/routes, but its container list
+request returned HTTP 403/code 10000. It remains unchanged because other chats use it.
+After explicit owner approval, a dedicated token named `DécoBougies preview deployment`
+was created with only Account Workers Scripts: Edit and Containers: Edit, scoped to this
+account and expiring January 18, 2027. Its token verification and container-list API calls
+both passed (zero applications). It is saved in ignored `.env.cloudflare.local`, mode 600.
+Load this file only for this project's explicit commands; do not replace the shared login.
+An initial creation attempt including Account Settings Read was rejected by automatic approval
+review. That extra permission was removed before the successful creation.
 
 ## Proposed hosting
 
@@ -60,8 +65,11 @@ network, Worker and Durable Object usage are additional. Included allowances are
 with the rest of the account. A sleeping preview should consume less, but this is not a quote
 or guaranteed budget cap. No paid container has been provisioned.
 
-Before deployment: approve a usage budget, authorize appropriately scoped container access,
-and provide/authorize an isolated staging database and storage. Review the protected preview
+The owner selected **$0 — preparation only**. Do not provision hosted resources, deploy the
+preview, or incur new infrastructure charges under the current authorization. Dedicated
+credential creation/storage was separately approved and completed without paid provisioning.
+Before any later deployment: obtain new spending/deployment authorization and
+provide/authorize an isolated staging database and storage. Review the protected preview
 access configuration before publication. Then verify actual admin login, upload/download,
 B2C/B2B journeys, persistence across restart and rollback on that staging environment.
 
