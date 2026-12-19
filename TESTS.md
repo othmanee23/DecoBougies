@@ -2,6 +2,15 @@
 
 Updated: 2026-12-19
 
+## UI navigation correction — 2026-12-19
+
+- Reproduced a real closed-after-click mobile menu at `127.0.0.1:3017`: development effect replay executed two page scripts. Deferring insertion prevents the cancelled effect from attaching handlers.
+- `CI=true npm run test:e2e -- --grep 'every editorial mobile'`: 1/1 passed in 29.6s. All 28 templates (including 404) expose working mobile menus and matching CMS/desktop links; Escape closes and restores focus. Homepage scene selection and a single consent field also pass.
+- `CI=true npm run test:e2e`: 9/9 passed in 1.3m, including actual B2C/B2B persistence, admin CRUD, CMS navigation editing, all-route width checks and the new menu test. Existing development destination-stream cancellation messages occurred during interrupted transitions; no browser assertion failed. Local synthetic LCP sample 100ms / CLS 0, not production field data.
+- `npm test`: 16/16. `npm run typecheck`: passed. `npm run lint`: 0 errors, 16 existing warnings. `E2E_NEXT_DIST=true DB_DRIVER=sqlite DATABASE_URL=file:./deco-ui-review.db ALLOW_LOCAL_SQLITE=true SITE_INDEXABLE=false npm run build`: passed (31 generated static paths; public routes dynamic). `git diff --check`: passed.
+- Inspected `test-results/menu-mobile.png`, `home-desktop.png`, and the live mobile homepage/shop. Tests and visual review use isolated/local SQLite data. Older demo pages had missing controls already persisted; originals remain preserved, and only a separate ignored review copy received current page fixtures. No production changes or hosted preview deployment.
+- Visual acceptance is still open; this evidence covers the navigation correction, not every page's final design.
+
 ## Final production storage migration — 2026-12-17
 
 - Owner explicitly approved migration `20261216_131003_add_media_storage`. Implementation PR #4 merged as `ceca6fa`; both CI jobs passed in run `49805165121`.

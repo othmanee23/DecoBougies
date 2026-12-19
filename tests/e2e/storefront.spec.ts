@@ -275,7 +275,7 @@ test('homepage loads without browser errors or failed first-party requests', asy
   page.on('pageerror', (error) => pageErrors.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   page.on('response', (response) => {
-    if (response.url().startsWith('http://127.0.0.1:3000') && response.status() >= 500) failedResponses.push(`${response.status()} ${response.url()}`)
+    if (new URL(response.url()).origin === new URL(page.url()).origin && response.status() >= 500) failedResponses.push(`${response.status()} ${response.url()}`)
   })
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: /Une lumière/ })).toBeVisible()
@@ -283,6 +283,45 @@ test('homepage loads without browser errors or failed first-party requests', asy
   expect(pageErrors).toEqual([])
   expect(consoleErrors).toEqual([])
   expect(failedResponses).toEqual([])
+})
+
+test('every editorial mobile menu opens once, uses CMS links and closes with Escape', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  for (const route of Object.keys(pageContent)) {
+    await page.goto(route)
+    await page.waitForLoadState('networkidle')
+    const menu = page.locator('.menu-toggle, .mobile-toggle')
+    const drawer = page.locator(`#${await menu.getAttribute('aria-controls')}`)
+    const desktopLinks = await page.locator('.navlinks a').evaluateAll((links) => links.map((link) => ({ label: link.textContent, url: link.getAttribute('href') })))
+    await menu.click()
+    await expect(menu, route).toHaveAttribute('aria-expanded', 'true')
+    await expect(drawer, route).toBeVisible()
+    for (const link of desktopLinks) {
+      await expect(drawer.getByRole('link', { name: link.label ?? '' }), route).toHaveAttribute('href', link.url!)
+    }
+    await drawer.getByRole('link').first().focus()
+    await page.keyboard.press('Escape')
+    await expect(menu, route).toHaveAttribute('aria-expanded', 'false')
+    await expect(menu, route).toBeFocused()
+    await expect(drawer, route).not.toBeVisible()
+    await menu.click()
+    await menu.click()
+    await expect(drawer, route).not.toBeVisible()
+  }
+  expect(errors).toEqual([])
+
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('button', { name: '02 Matière', exact: true }).click()
+  await expect(page.locator('#scene-label')).toContainText('02 / Matière')
+  await expect(page.locator('.db-lead-consent')).toHaveCount(1)
+  await page.locator('.menu-toggle').click()
+  await page.screenshot({ path: 'test-results/menu-mobile.png' })
+  await page.locator('#drawer').getByRole('link', { name: /Les objets/ }).click()
+  await expect(page).toHaveURL(/\/produits$/)
 })
 
 test('mobile homepage fits the viewport and exposes meaningful image alternatives', async ({ page }) => {
