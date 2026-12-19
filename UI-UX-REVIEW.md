@@ -41,3 +41,18 @@ This is a navigation correction, not final visual acceptance. The full page-by-p
 Evidence: `test-results/cart-feedback-mobile.png`, `checkout-390.png`, `checkout-768.png`, `checkout-1280.png`, `quote-step-mobile.png` (ignored local artifacts). Live mobile cart/checkout and captured desktop checkout/quote-step layouts were inspected. Browser tests cover quantity clearing/limits/reload, product-detail addition, responsive summary placement, focus, Enter navigation with zero premature requests, and one real persisted final quote. See TESTS.md for final regression results.
 
 No product facts, production data, database schema or hosting resources were changed. Remaining work includes the complete editorial-page visual inventory, wider form failure-state review and owner acceptance of design/content.
+
+## Third pass — discovery, narrow layouts and recovery, 2026-12-19
+
+| Issue | Evidence / scope | Resolution |
+|---|---|---|
+| P1: homepage discovery links lead to contact instead of existing pages | Live homepage hotel link opened `/#contact`; collection and product links shared the prototype destination. | Resolve original homepage links to sector/collection/product pages while preserving explicit CMS destinations; selected product family updates its destination. |
+| P2: cramped product cards and wrapped navigation arrows | `/produits` at 390px uses two narrow cards; shop at 320px splits the professional link arrow. | Single-column editorial product cards below 530px, larger card text and touch controls; shop navigation wraps whole links. |
+| P2: keyboard users repeat navigation and lose their position | Shared page shells; custom-project wizard step changes. | Visible-on-focus skip links, focusable main content, current-page navigation markers and custom-wizard heading focus. |
+| P1: failed catalogue request has no recovery action | Cart/checkout loading error. | Explicit retry button keeps the stored cart. |
+| P1: submission errors show browser/parser wording without clear recovery | Checkout/contact with interrupted replies or HTML 503 responses. | French error guidance, focused error message, retained form values and unchanged idempotency key on retry. Tests persist the first request before dropping its response, then verify the real retry returns the same reference. |
+| P2: quote confirmation disappears on refresh | `/merci` removed the session reference immediately. | Keep only the validated non-personal reference for the tab session; refresh regression added. |
+
+Inventory: all 28 editorial routes captured at 390/768/1280px, with scrolling to load lazy imagery: zero horizontal overflow and zero broken visible images. Ignored artifacts: `.ui-review-artifacts/report.json` and route/width PNGs. Manual visual inspection covered mobile product, professional, collection, contact and custom-project families, tablet contact and desktop professional landing. Updated mobile product cards and 320px shop navigation were inspected separately. This is representative visual review, not a claim that every screenshot has final visual approval.
+
+Remaining design acceptance: complete detailed typography/cropping/contrast review across the full inventory, confirm reference photography and real business content with the owner, and obtain visual acceptance. No production service or content was changed.

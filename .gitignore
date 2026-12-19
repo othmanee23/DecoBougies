@@ -10,3 +10,4 @@ media-uploads
 *.tsbuildinfo
 test-results
 playwright-report
+.ui-review-artifacts

@@ -14,6 +14,10 @@
  else if(submitButton)submitButton.before(consent)
  else form.append(consent)
  const result=d.createElement('p');result.className='db-lead-result';result.setAttribute('role','status');result.hidden=true;form.append(result)
+ function showResult(message,failed=false){
+  result.hidden=false;result.setAttribute('role',failed?'alert':'status');result.textContent=message
+  if(failed){result.tabIndex=-1;result.focus();result.scrollIntoView({block:'nearest'})}
+ }
  let pending=false,activeRequestId='',activePayload=''
  form.addEventListener('submit',async e=>{
    // Let the wizard validate/advance its current step when Enter is pressed.
@@ -35,14 +39,18 @@
    const body={kind,name,company:details.company||'',email:details.email||'',phone:details.phone||'',source:location.pathname,consent:cb.checked,details}
    for(const k of ['person','name','nom','company','email','phone'])delete details[k]
    const signature=JSON.stringify(body);if(signature!==activePayload){activePayload=signature;activeRequestId=crypto.randomUUID()}body.requestId=activeRequestId
-   result.hidden=false;result.textContent='Envoi en cours…';pending=true
+   showResult('Envoi en cours…');pending=true
    const buttons=[...form.querySelectorAll('button[type="submit"]')];buttons.forEach(b=>b.disabled=true)
    try{
     const response=await fetch('/api/store/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-    const out=await response.json();if(!response.ok)throw new Error(out.error||'Envoi impossible.')
+    const out=await response.json().catch(()=>null)
+    if(!response.ok||!/^PR-[0-9A-F]{16}$/.test(out?.reference||'')){
+     showResult(typeof out?.error==='string'?out.error:'Le service est momentanément indisponible. Vos informations sont conservées dans ce formulaire. Réessayez.',true)
+     return
+    }
     form.reset();activeRequestId='';activePayload='';result.textContent='Votre demande a bien été reçue. Référence : '+out.reference
     if(kind==='quote'){sessionStorage.setItem('deco-lead-receipt',out.reference);const link=d.createElement('a');link.href='/merci';link.hidden=true;d.body.append(link);link.click();link.remove()}
-   }catch(err){result.textContent=err instanceof Error?err.message:'Envoi impossible.'}
+   }catch{showResult('La connexion a été interrompue. Vos informations sont conservées dans ce formulaire. Réessayez sans les modifier pour vérifier l’enregistrement de votre demande.',true)}
    finally{pending=false;buttons.forEach(b=>b.disabled=false)}
  },true)
 })()
@@ -51,7 +59,6 @@ if(location.pathname==='/merci'){
  if(reference && /^PR-[0-9A-F]{16}$/.test(reference)){
   const note=document.querySelector('.notice');if(note)note.textContent='Demande reçue. Votre référence : '+reference
   const heading=document.querySelector('.status-grid p');if(heading)heading.textContent='Nous avons reçu les éléments de votre projet. Notre équipe reviendra vers vous via les coordonnées communiquées.'
-  sessionStorage.removeItem('deco-lead-receipt')
  }else{
   const note=document.querySelector('.notice');if(note)note.textContent='Aucune confirmation de réception pour cette visite. Si vous souhaitez nous présenter un projet, utilisez le formulaire de devis.'
  }

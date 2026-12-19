@@ -19,9 +19,10 @@ function useCart(){
  return {items,ready:true,update}
 }
 function useCatalog(initial:RetailProduct[]|null){
- const [products,setProducts]=useState<RetailProduct[]>(initial||[]),[loading,setLoading]=useState(initial===null),[error,setError]=useState('')
- useEffect(()=>{if(initial!==null)return;let active=true;fetch('/api/store/products',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Catalogue indisponible. Réessayez.');return r.json()}).then(v=>{if(active)setProducts(v)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[initial])
- return {products,loading,error}
+ const [products,setProducts]=useState<RetailProduct[]>(initial||[]),[loading,setLoading]=useState(initial===null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0)
+ useEffect(()=>{if(initial!==null)return;let active=true;fetch('/api/store/products',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Catalogue indisponible. Réessayez.');return r.json()}).then(v=>{if(active)setProducts(v)}).catch(()=>{if(active)setError('Le catalogue est momentanément indisponible. Votre panier est conservé.')}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[initial,attempt])
+ function retry(){setLoading(true);setError('');setAttempt(value=>value+1)}
+ return {products,loading,error,retry}
 }
 export function Boutique({products}:{products:RetailProduct[]}){
  const cart=useCart(),[notice,setNotice]=useState<{id:string;message:string}|null>(null),[selectedCategory,setSelectedCategory]=useState('')
@@ -32,9 +33,11 @@ export function Boutique({products}:{products:RetailProduct[]}){
 }
 export function CartOrCheckout({checkout}:{checkout:boolean}){
  const router=useRouter()
- const cart=useCart(),{products,loading,error}=useCatalog(null),[pending,setPending]=useState(false),[notice,setNotice]=useState('')
+ const cart=useCart(),{products,loading,error,retry}=useCatalog(null),[pending,setPending]=useState(false),[notice,setNotice]=useState('')
  const [quantityDrafts,setQuantityDrafts]=useState<Record<string,string>>({})
  const request=useRef<{signature:string;id:string}|null>(null)
+ const noticeRef=useRef<HTMLParagraphElement>(null)
+ useEffect(()=>{if(notice)noticeRef.current?.focus()},[notice])
  const lookup=new Map(products.map(p=>[p.id,p]));const subtotal=cart.items.reduce((s,i)=>s+(lookup.get(i.id)?.priceMinor||0)*i.quantity,0)
  const quantityError=cart.items.some(i=>!quantityIsValid(quantityDrafts[i.id]??String(i.quantity),lookup.get(i.id)?.maxPerOrder||99))
  const invalid=cart.items.some(i=>!lookup.has(i.id)||i.quantity>(lookup.get(i.id)?.maxPerOrder||0))
@@ -46,12 +49,12 @@ export function CartOrCheckout({checkout}:{checkout:boolean}){
   if(request.current?.signature===signature)rid=request.current.id
   request.current={signature,id:rid}
   setPending(true);setNotice('')
-  try{const r=await fetch('/api/store/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,consent:fd.get('consent')==='on',items:cart.items,requestId:rid})});const v=await r.json();if(!r.ok)throw Error(v.error||'Impossible de transmettre la commande.');sessionStorage.setItem('deco-receipt',v.reference);request.current=null;cart.update([]);router.push('/commande-recue')}catch(e){setNotice(e instanceof Error?e.message:'Envoi impossible.')}finally{setPending(false)}
+  try{const r=await fetch('/api/store/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,consent:fd.get('consent')==='on',items:cart.items,requestId:rid})});const v=await r.json().catch(()=>null);if(!r.ok||!/^DB-[0-9A-F]{16}$/.test(v?.reference||'')){setNotice(typeof v?.error==='string'?v.error:'Le service est momentanément indisponible. Vos informations sont conservées dans ce formulaire. Réessayez.');return}sessionStorage.setItem('deco-receipt',v.reference);request.current=null;cart.update([]);router.push('/commande-recue')}catch{setNotice('La connexion a été interrompue. Vos informations sont conservées dans ce formulaire. Réessayez sans les modifier pour vérifier l’enregistrement de votre demande.')}finally{setPending(false)}
  }
  const summary=<aside className="shop-summary"><h2>Votre sélection</h2>{cart.items.map(i=><p key={i.id}>{i.quantity} × {lookup.get(i.id)?.name||'Indisponible'}</p>)}<hr/><p className="shop-price">{quantityError?'Sous-total à recalculer':'Sous-total : '+fmt(subtotal)}</p>{quantityError&&<p role="alert">Corrigez les quantités pour actualiser le total et continuer.</p>}<p>Livraison : à confirmer.<br/>Paiement : à convenir.</p>{invalid&&<p role="alert">Un article n’est plus disponible ou dépasse la quantité autorisée. <Link href="/panier"><u>Modifier le panier</u></Link>.</p>}{checkout?<Link className="shop-link" href="/panier">Modifier le panier</Link>:!invalid&&!quantityError&&<Link className="shop-btn" href="/checkout">Continuer ma commande ↗</Link>}</aside>
  return <><div className="shop-eyebrow">Boutique / {checkout?'Coordonnées':'Votre sélection'}</div><h1>{checkout?'Finaliser':'Votre'}<br/><em>{checkout?'la demande.':'panier.'}</em></h1>
  <p>Pas de paiement en ligne. Le montant des produits est indicatif avant confirmation des disponibilités et des frais de livraison sur WhatsApp.</p>
- {!cart.ready||loading?<p>Chargement…</p>:error?<p role="alert" className="shop-notice">{error}</p>:!cart.items.length?<><p>Votre panier est vide.</p><Link className="shop-btn" href="/boutique">Découvrir la boutique ↗</Link></>:<div className={'shop-layout'+(checkout?' shop-checkout-layout':'')}>{checkout&&summary}<div className="shop-order-details">{checkout?<form className="shop-form" onSubmit={submit}>
+ {!cart.ready||loading?<p role="status">Chargement de votre sélection…</p>:error?<div className="shop-notice"><p role="alert">{error}</p><button type="button" className="shop-btn" onClick={retry}>Réessayer le chargement ↻</button></div>:!cart.items.length?<><p>Votre panier est vide.</p><Link className="shop-btn" href="/boutique">Découvrir la boutique ↗</Link></>:<div className={'shop-layout'+(checkout?' shop-checkout-layout':'')}>{checkout&&summary}<div className="shop-order-details">{checkout?<form className="shop-form" onSubmit={submit}>
  <label className="shop-field">Nom complet *<input name="name" autoComplete="name" required minLength={2} maxLength={120}/></label>
  <label className="shop-field">Numéro WhatsApp *<input name="phone" type="tel" autoComplete="tel" placeholder="+212…" required maxLength={30}/></label>
  <label className="shop-field">Email (facultatif)<input name="email" type="email" autoComplete="email" maxLength={254}/></label>
@@ -59,7 +62,7 @@ export function CartOrCheckout({checkout}:{checkout:boolean}){
  <label className="shop-field">Adresse de livraison *<textarea name="address" autoComplete="street-address" required minLength={5} maxLength={300}/></label>
  <label className="shop-field">Instructions (facultatif)<textarea name="notes" maxLength={700}/></label>
  <label className="shop-consent"><input type="checkbox" name="consent" required/><span>J’accepte le traitement de mes données pour cette demande et que Déco Bougies me contacte sur WhatsApp. <Link href="/politique-confidentialite">Confidentialité</Link>.</span></label>
- <button disabled={pending||invalid} className="shop-btn" type="submit">{pending?'Transmission…':'Envoyer ma commande'} ↗</button>{notice&&<p role="alert" className="shop-notice">{notice}</p>}
+ <button disabled={pending||invalid} className="shop-btn" type="submit">{pending?'Transmission…':'Envoyer ma commande'} ↗</button>{notice&&<p ref={noticeRef} tabIndex={-1} role="alert" className="shop-notice">{notice}</p>}
  </form>:<>{cart.items.map(i=>{const p=lookup.get(i.id);return <div className="shop-row" key={i.id}><div><strong>{p?.name||'Référence indisponible'}</strong><div>{p?fmt(p.priceMinor*i.quantity):'À retirer'}</div></div><QuantityField productName={p?.name||i.id} maximum={p?.maxPerOrder||99} value={quantityDrafts[i.id]??String(i.quantity)} onChange={value=>{setQuantityDrafts(previous=>{const next={...previous};if(quantityIsValid(value,p?.maxPerOrder||99))delete next[i.id];else next[i.id]=value;return next});if(quantityIsValid(value,p?.maxPerOrder||99))cart.update(cart.items.map(x=>x.id===i.id?{...x,quantity:Number(value)}:x))}}/><button onClick={()=>{setQuantityDrafts(previous=>{const next={...previous};delete next[i.id];return next});cart.update(cart.items.filter(x=>x.id!==i.id))}}>Retirer</button></div>})}<Link className="shop-link" href="/boutique">Continuer ma sélection ↗</Link></>}</div>{!checkout&&summary}</div>}</>
 }
 function readReceipt(){const value=sessionStorage.getItem('deco-receipt')||'';return /^DB-[0-9A-F]{16}$/.test(value)?value:''}
