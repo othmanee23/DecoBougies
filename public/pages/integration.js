@@ -3,6 +3,49 @@
  const cartKey='deco-cart-v1'
  function count(){try{const v=JSON.parse(localStorage.getItem(cartKey)||'[]');return v.reduce((sum,item)=>sum+(Number.isInteger(item.quantity)?item.quantity:0),0)}catch{return 0}}
  d.querySelectorAll('[data-retail-count]').forEach(e=>e.textContent=String(count()))
+
+ // Keep only reference choices and product preferences for this page/tab.
+ // Contact details and free-form enquiry fields are never part of this draft.
+ const root=d.querySelector('[data-template]')
+ const singleReference=location.pathname.startsWith('/produits/bougies-decoratives')&&d.getElementById('add')
+ if(singleReference)singleReference.dataset.add='piliers'
+ const referenceButtons=[...d.querySelectorAll('[data-add]')]
+ const draftKey='deco-reference-draft:'+location.pathname
+ const preferenceFields=()=>[...d.querySelectorAll(singleReference?'#use,#format,#tone,#qty':'[data-pref], [data-item] .q-qty input')].filter(field=>field.id)
+ if(referenceButtons.length){
+  try{
+   const draft=JSON.parse(sessionStorage.getItem(draftKey)||'null')
+   if(draft&&Array.isArray(draft.ids)){
+    for(const field of preferenceFields())if(typeof draft.preferences?.[field.id]==='string'&&draft.preferences[field.id].length<=200)field.value=draft.preferences[field.id]
+    for(const button of d.querySelectorAll('[data-choice][data-value]'))if(draft.choices?.some(choice=>choice.key===button.dataset.choice&&choice.value===button.dataset.value)&&button.getAttribute('aria-pressed')!=='true')button.click()
+    for(const button of referenceButtons)if(draft.ids.includes(button.dataset.add)&&button.getAttribute('aria-pressed')!=='true')button.click()
+   }
+  }catch{ /* A missing or malformed tab draft must not prevent an enquiry. */ }
+  const saveDraft=()=>{
+   const ids=[...new Set(referenceButtons.filter(button=>button.getAttribute('aria-pressed')==='true').map(button=>button.dataset.add))]
+   const preferences=Object.fromEntries(preferenceFields().filter(field=>field.value.length<=200).map(field=>[field.id,field.value]))
+   const choices=[...d.querySelectorAll('[data-choice][data-value][aria-pressed="true"]')].map(button=>({key:button.dataset.choice,value:button.dataset.value}))
+   try{sessionStorage.setItem(draftKey,JSON.stringify({ids,preferences,choices}))}catch{ /* Selection still works when browser storage is unavailable. */ }
+  }
+  root?.addEventListener('click',saveDraft)
+  for(const field of preferenceFields()){
+   field.addEventListener('input',saveDraft)
+   field.addEventListener('change',saveDraft)
+  }
+ }
+ const selectionDialog=d.getElementById('selection-dialog')
+ selectionDialog?.addEventListener('click',event=>{
+  const button=event.target.closest('button')
+  const row=button?.closest('.selection-row')
+  if(!row)return
+  const index=[...selectionDialog.querySelectorAll('.selection-row')].indexOf(row)
+  requestAnimationFrame(()=>{
+   if(!selectionDialog.open||button.isConnected)return
+   const remaining=[...selectionDialog.querySelectorAll('.selection-row button')]
+   const target=remaining[Math.min(index,remaining.length-1)]||selectionDialog.querySelector('[data-close]')
+   target?.focus()
+  })
+ },true)
  const form=d.querySelector('form#brief,form#quote-form,form#contact-form,form#catalogue-form')
  if(!form)return
  const consent=d.createElement('label');consent.className='db-lead-consent'
@@ -27,13 +70,19 @@
    if(!form.checkValidity()){form.reportValidity();return}
    const details={}
    for(const field of form.querySelectorAll('input,select,textarea')){
-     if(field===cb||['button','submit','file'].includes(field.type)||((field.type==='checkbox'||field.type==='radio')&&!field.checked))continue
+     if(field.disabled||field===cb||['button','submit','file'].includes(field.type)||((field.type==='checkbox'||field.type==='radio')&&!field.checked))continue
+     const reference=field.closest('[data-item]');if(reference&&!reference.querySelector('[data-add][aria-pressed="true"]'))continue
      const k=field.id||field.name;if(!k||!/^[a-zA-Z0-9_-]{1,80}$/.test(k))continue
      details[k]=details[k]?details[k]+', '+field.value:field.value
    }
-   // Capture selected reference labels where the original design exposes pressed buttons.
-   const chosen=[...form.querySelectorAll('[data-add][aria-pressed="true"]')].map(x=>x.dataset.add)
-   if(chosen.length)details.references=chosen.join(', ')
+   // Reference cards live outside the enquiry form on most editorial pages.
+   const chosen=[...new Set(d.querySelectorAll('[data-add][aria-pressed="true"]'))].map(x=>x.dataset.add)
+   const summary=d.getElementById('product-summary')||d.getElementById('summary-list')
+   const labels=summary?[...summary.querySelectorAll('li')].map(item=>item.textContent.trim()).filter(Boolean):[]
+   if(chosen.length){
+    details.reference_ids=[...new Set(chosen)].join(', ')
+    details.references=labels.length?labels.join('\n'):details.reference_ids
+   }
    const kind=form.id==='contact-form'?'contact':form.id==='catalogue-form'?'catalogue':'quote'
    const name=details.person||details.name||details.nom||''
    const body={kind,name,company:details.company||'',email:details.email||'',phone:details.phone||'',source:location.pathname,consent:cb.checked,details}
@@ -48,6 +97,7 @@
      showResult(typeof out?.error==='string'?out.error:'Le service est momentanément indisponible. Vos informations sont conservées dans ce formulaire. Réessayez.',true)
      return
     }
+    try{sessionStorage.removeItem(draftKey)}catch{ /* Receipt does not depend on a saved draft. */ }
     form.reset();activeRequestId='';activePayload='';result.textContent='Votre demande a bien été reçue. Référence : '+out.reference
     if(kind==='quote'){sessionStorage.setItem('deco-lead-receipt',out.reference);const link=d.createElement('a');link.href='/merci';link.hidden=true;d.body.append(link);link.click();link.remove()}
    }catch{showResult('La connexion a été interrompue. Vos informations sont conservées dans ce formulaire. Réessayez sans les modifier pour vérifier l’enregistrement de votre demande.',true)}
