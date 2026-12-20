@@ -170,3 +170,12 @@ Inspected generated mobile product/spa and desktop spa/reseller screenshots, inc
 Final readability follow-up: the original clay color measured 4.26:1 on ivory for small active labels. Deepened only small selected/hover labels and timeline dates; large display type retains its original accent. Extended the all-route browser check to measure small accent text against its rendered solid background. Separate local interaction review also passed all three tabs, ArrowDown focus and selected-space/quantity/note handoff on all six sector pages, with zero browser errors and no submissions. Evidence: `.ui-review-artifacts/sector-interactions.json` (ignored).
 
 After the accent correction, focused readability checks passed 2/2, typecheck and targeted lint passed. Full CI is required on the updated PR head.
+
+## Editorial layout polish — 2026-12-20
+
+- Supported Node 22.23.5; isolated SQLite only. `npm run test`: 19/19; `npm run typecheck`: passed; `npm run lint`: no errors, 16 pre-existing warnings.
+- `CI=true npm run test:e2e`: 24/24 passed (2.2m) for the professional/collection changes, including real fictional orders/leads, all-route sweeps, selection persistence and image contrast.
+- After the final contact changes, `CI=true npm run test:e2e -- tests/e2e/editorial-layout.spec.ts`: 2/2 passed (8.9s). Full final suite (25 tests) is required in PR CI.
+- Inspected real 390/768/1280px screenshots for professional/collection/contact layouts; professional responsive navigation also tested at 320 and 1024px. No horizontal overflow in tested layouts. Contact shortcut exposes the first field; keyboard activation of sector cards navigates correctly.
+- Next development streaming cancellation messages appeared during the route-heavy run; all assertions passed, and a fresh Professionnels visit emitted no page errors or console warnings. No production services or customer data used.
+- Production build passed: `E2E_NEXT_DIST=true DB_DRIVER=sqlite DATABASE_URL=file:./deco-ui-review.db ALLOW_LOCAL_SQLITE=true SITE_INDEXABLE=false npm run build` (31 static paths generated).
