@@ -61,3 +61,5 @@ header .drawer.open,header .mobile-menu.open{max-height:calc(100dvh - 140px);ove
  [data-template] .db-utility-compact{display:inline}
  [data-template] .db-project-trigger{font-size:12px;padding:6px}
 }
+/* A deeper clay for small text; the original accent remains on large display type. */
+[data-template] :is(.object-control[aria-pressed="true"],.zone-tab[aria-pressed="true"],.result-row button span,.coll-nav a.current,.timeline-row .date,.family-nav:hover,.sector-grid a:hover,.sector-links a:hover,.anchor-inner a:hover,.coll-nav a:hover){color:#8f4c35}

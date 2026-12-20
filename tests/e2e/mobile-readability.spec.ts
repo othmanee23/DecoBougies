@@ -29,6 +29,19 @@ test('editorial actions remain touchable and the compact utility bar fits narrow
   await expect(page.locator('[data-shared-project]')).toBeEnabled()
   const small = await page.locator('[data-template] button').evaluateAll(elements => elements.filter(el => el.checkVisibility()).filter(el => el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44).map(el => el.textContent?.trim()))
   expect(small, route).toEqual([])
+  const accentFailures=await page.locator('[data-template] *').evaluateAll(elements=>{
+   const rgb=(value:string)=>(value.match(/[\d.]+/g)||[]).slice(0,3).map(Number)
+   const lum=(color:number[])=>color.map(channel=>{const value=channel/255;return value<=.04045?value/12.92:((value+.055)/1.055)**2.4}).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0)
+   return elements.filter(el=>el.checkVisibility()&&[...el.childNodes].some(node=>node.nodeType===Node.TEXT_NODE&&node.textContent?.trim())).flatMap(el=>{
+    const style=getComputedStyle(el)
+    if(!['rgb(168, 93, 64)','rgb(143, 76, 53)'].includes(style.color)||parseFloat(style.fontSize)>=24)return []
+    let ancestor:Element|null=el,background=''
+    while(ancestor){background=getComputedStyle(ancestor).backgroundColor;if(background!=='transparent'&&!background.endsWith(', 0)'))break;ancestor=ancestor.parentElement}
+    const fg=lum(rgb(style.color)),bg=lum(rgb(background)),contrast=(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)
+    return Number.isFinite(contrast)&&contrast>=4.5?[]:[`${el.textContent?.trim()}: ${contrast}`]
+   })
+  })
+  expect(accentFailures,route+' small accent text').toEqual([])
  }
  await page.goto('/produits')
  await page.locator('#search').fill('zzzz-nonexistent-reference')
