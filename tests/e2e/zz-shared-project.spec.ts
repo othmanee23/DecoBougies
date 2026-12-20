@@ -116,3 +116,21 @@ test('shared project drawer fits narrow and wide screens without replacing the c
  await expect(page.locator('#selection-dialog')).toContainText('Ambiance fictive chaleureuse')
  await expect(page.locator('#selection-dialog')).toContainText('42')
 })
+
+
+test('selection waits for shared persistence before accepting the first click', async ({ page }) => {
+ let release!: () => void
+ let requested!: () => void
+ const gate=new Promise<void>(resolve=>{release=resolve})
+ const moduleRequested=new Promise<void>(resolve=>{requested=resolve})
+ await page.route('**/pages/professional-selection.js',async route=>{requested();await gate;await route.continue()})
+ await page.goto('/produits',{waitUntil:'domcontentloaded'})
+ await moduleRequested
+ await expect(page.locator('[data-add="piliers"]')).toBeDisabled()
+ release()
+ await expect(page.locator('[data-add="piliers"]')).toBeEnabled()
+ await page.locator('[data-add="piliers"]').click()
+ await expect(page.locator('[data-shared-project]')).toHaveText('Mon projet (1)')
+ await page.goto('/collections/essentiels')
+ await expect(page.locator('[data-add="pillar"]')).toHaveAttribute('aria-pressed','true')
+})

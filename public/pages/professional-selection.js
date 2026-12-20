@@ -198,5 +198,6 @@ export function mountProfessionalSelection(d){
  root.addEventListener('change',event=>{if(!dialog.contains(event.target))render()})
  root.addEventListener('submit',()=>render())
  hydrate();render()
+ root.querySelectorAll('[data-project-pending]').forEach(control=>{control.disabled=false;control.removeAttribute('data-project-pending')})
  return {details:()=>selectionDetails(items),clear:()=>{items=[];persist();render();hydrate()}}
 }
