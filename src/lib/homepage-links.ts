@@ -23,6 +23,38 @@ export function prepareLegacyPresentation(html: string, path?: string): { html: 
       const key = link.getAttribute('data-sector') || link.getAttribute('data-product') || ''
       if (destinations[key]) link.setAttribute('href', destinations[key])
     }
+    if (path === '/professionnels') {
+      const intro = window.document.querySelector('.trade-hub .head > p')
+      if (intro) {
+        const copy = window.document.createElement('div')
+        copy.className = 'trade-intro-copy'
+        intro.replaceWith(copy)
+        copy.append(intro)
+        const actions = window.document.createElement('div')
+        actions.className = 'trade-intro-actions'
+        for (const [href, label] of [['#contact', 'Présenter mon projet ↗'], ['#applications', 'Explorer les secteurs ↓']]) {
+          if (!window.document.querySelector(href)) continue
+          const link = window.document.createElement('a')
+          link.href = href
+          link.textContent = label
+          actions.append(link)
+        }
+        copy.append(actions)
+      }
+    }
+    if (path === '/contact' && window.document.querySelector('#contact')) {
+      const layout = window.document.querySelector('.contact-work .layout')
+      const formColumn = layout?.querySelector(':scope > .contact-main')
+      if (formColumn) layout?.prepend(formColumn)
+      const intro = window.document.querySelector('.contact-hero .wrap > p')
+      if (intro && !intro.querySelector('a[href="#contact"]')) {
+        const link = window.document.createElement('a')
+        link.className = 'contact-direct-link'
+        link.href = '#contact'
+        link.textContent = 'Écrivez-nous ↓'
+        intro.append(link)
+      }
+    }
     const utility = window.document.querySelector('.db-commerce-bar div')
     if (utility) {
       // Compact only the original labels; retain owner-edited copy and destinations.

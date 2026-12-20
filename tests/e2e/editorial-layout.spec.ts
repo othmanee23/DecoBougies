@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test'
+
+test('professional discovery stays usable across mobile, tablet and desktop', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [320, 390, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/professionnels')
+    const enquiry = page.getByRole('link', { name: 'Présenter mon projet' })
+    await expect(enquiry).toBeInViewport()
+    await enquiry.click()
+    await expect(page.locator('#contact')).toBeInViewport()
+    await page.getByRole('link', { name: 'Explorer les secteurs' }).click()
+    await expect(page.locator('#applications')).toBeInViewport()
+    const cards = page.locator('.trade-hub-card')
+    await expect(cards).toHaveCount(6)
+    const first = await cards.nth(0).boundingBox()
+    const second = await cards.nth(1).boundingBox()
+    if (width >= 600) expect(Math.abs(first!.y - second!.y)).toBeLessThan(2)
+    else expect(second!.y).toBeGreaterThan(first!.y + first!.height)
+    expect(await page.locator('body').evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(width)
+    await cards.first().locator('a').focus()
+    await expect(cards.first().locator('a')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/professionnels\/hotels-riads$/)
+  }
+  await page.setViewportSize({ width: 768, height: 900 })
+  await page.goto('/collections')
+  const cards = page.locator('.hub-card')
+  const a = await cards.nth(0).boundingBox()
+  const b = await cards.nth(1).boundingBox()
+  expect(Math.abs(a!.y - b!.y)).toBeLessThan(2)
+  await expect(cards.first().getByRole('button', { name: 'Ajouter au projet' })).toBeEnabled()
+  await cards.first().locator('a').click()
+  await expect(page).toHaveURL(/\/collections\/essentiels$/)
+})
+
+test('mobile contact shortcut reaches the form before the supporting sidebar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/contact')
+    const shortcut = page.getByRole('link', { name: 'Écrivez-nous ↓', exact: true })
+    await expect(shortcut).toBeInViewport()
+    await shortcut.click()
+    await expect(page.locator('#contact-form input').first()).toBeInViewport()
+    const form = await page.locator('.contact-main').boundingBox()
+    const sidebar = await page.locator('.contact-sidebar').boundingBox()
+    expect(form!.y + form!.height).toBeLessThan(sidebar!.y)
+    expect(await page.locator('body').evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+})

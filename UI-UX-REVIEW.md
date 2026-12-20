@@ -97,3 +97,13 @@ Actual browser checks cover cross-page additions/deduplication, quantity editing
 The all-route local interaction audit found no missing hash destinations, unnamed visible buttons or clipped text. Inspected updated mobile product/spa layouts and expanded sector visual review. This is technical/readability verification, not owner approval of reference imagery or final art direction. No production services, business content or catalogue facts were changed. Final evidence is recorded in TESTS.md and the PR.
 
 The final pass also found small active tabs, collection navigation, project counts and timeline dates using the display accent at only 4.26:1 on ivory. A deeper clay is now used for these small labels and related hover states; the large heading accent remains unchanged. All-route small-text contrast checks were added. All six sector tab/keyboard/quick-brief handoffs were exercised successfully without submitting enquiries.
+
+## Eighth pass — professional discovery and contact, 2026-12-20
+
+Professionnels: reduced the oversized introduction while preserving serif/clay art direction; added immediate enquiry and sector anchors; use two columns on tablets, one on phones and three on wide screens. Image proportions and card footers are aligned, with one divider and a visible whole-card keyboard focus. Inspection confirmed existing cards already linked their images and titles; those destinations/content are preserved.
+
+Collections: replace the tablet's single wide column with two columns, consistent image proportions and no staggered tablet margins. Desktop staggered composition and independent project buttons remain.
+
+Contact: add a direct writing shortcut, reduce tablet heading size and place the form before supporting information in document order. Desktop retains the sidebar on the left; mobile users reach the form first without scrolling past the archive photograph. No contact content, legal facts or business data was invented.
+
+Actual Chromium screenshots inspected at 390/768/1280px (ignored `.ui-review-artifacts/`); professional navigation also checked at 320/1024px. Browser checks cover both intro anchors, card keyboard navigation, tablet column alignment, project controls and contact form visibility after its shortcut. Local page-error/console warning check on Professionnels returned none. Final artistic/content acceptance remains the owner's; reference imagery is still explicitly labelled.
