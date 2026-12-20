@@ -127,8 +127,12 @@ test('selection waits for shared persistence before accepting the first click', 
  await page.goto('/produits',{waitUntil:'domcontentloaded'})
  await moduleRequested
  await expect(page.locator('[data-add="piliers"]')).toBeDisabled()
+ await expect(page.locator('[data-shared-project]')).toBeDisabled()
+ const initialBarHeight=await page.locator('.db-commerce-bar').evaluate(el=>el.getBoundingClientRect().height)
  release()
  await expect(page.locator('[data-add="piliers"]')).toBeEnabled()
+ await expect(page.locator('[data-shared-project]')).toHaveCount(1)
+ expect(await page.locator('.db-commerce-bar').evaluate(el=>el.getBoundingClientRect().height)).toBe(initialBarHeight)
  await page.locator('[data-add="piliers"]').click()
  await expect(page.locator('[data-shared-project]')).toHaveText('Mon projet (1)')
  await page.goto('/collections/essentiels')

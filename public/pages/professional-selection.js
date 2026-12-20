@@ -106,7 +106,7 @@ export function mountProfessionalSelection(d){
   for(const button of root.querySelectorAll('[data-choice][aria-pressed="true"]'))preferences[button.dataset.choice]=button.dataset.value
   return preferences
  }
- const toolbar=d.createElement('button');toolbar.type='button';toolbar.className='db-project-trigger';toolbar.dataset.sharedProject='';toolbar.setAttribute('aria-haspopup','dialog')
+ const toolbar=root.querySelector('[data-shared-project]')||d.createElement('button');toolbar.type='button';toolbar.className='db-project-trigger';toolbar.dataset.sharedProject='';toolbar.setAttribute('aria-haspopup','dialog')
  const bar=root.querySelector('.db-commerce-bar div')||root.querySelector('header')
  bar?.append(toolbar)
  let dialog=buttons.length?d.getElementById('selection-dialog'):null
