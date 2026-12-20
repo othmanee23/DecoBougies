@@ -59,3 +59,7 @@ Les pages V4 historiques sont importées dans la collection admin-only `legacy-p
 6. Migration progressive de l'éditorial en blocs réellement administrables; contenu des futures routes uniquement lorsque prêt.
 
 L'archive contient le code source, les dépendances verrouillées, le registre SEO et les instructions d'installation. Aucun déploiement ni communication externe n'a été effectué.
+
+## Brouillons de sélection professionnelle
+
+Les choix de références et contrôles de préférences produit sont conservés dans `sessionStorage`, séparément pour chaque page et onglet. Les coordonnées, messages de demande et consentement ne font pas partie du brouillon. Une réception confirmée efface le brouillon de la page. Ce mécanisme permet le rechargement/la revisite de la même page ; il ne constitue pas un panier professionnel partagé entre routes. Les références et préférences affichées dans le récapitulatif sont transmises dans les détails du lead, y compris lorsque les cartes se trouvent hors du formulaire. Les quantités de références retirées du devis sont désactivées et exclues.

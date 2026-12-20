@@ -1,6 +1,6 @@
 # QA and verification record
 
-Updated: 2026-12-19
+Updated: 2026-12-20
 
 ## Commerce and form usability — 2026-12-19
 
@@ -141,3 +141,14 @@ To repeat the storage test, start isolated PostgreSQL with database deco_test an
 - `CI=true npm run test:e2e -- tests/e2e/editorial-controls.spec.ts`: final focused run passed 2/2 in 12.3s. The all-route field check measures rendered placeholder contrast (including opacity), minimum 16px font/44px control height, and horizontal page width at 390px. Dark date field retains entered value and uses the dark native theme. This is scoped form testing, not a whole-site WCAG conformance claim.
 - Initial test startup needed the JSON import attribute. The first contrast check found 4.35:1 on olive; the next found 3.91:1 where contact-page CSS overrode the hint color. Both were corrected without lowering the 4.5:1 assertion. The preceding full run passed the other 15 scenarios. Final full `CI=true npm run test:e2e` passed 16/16 in 1.6 minutes. `E2E_NEXT_DIST=true DB_DRIVER=sqlite DATABASE_URL=file:./deco-ui-review.db ALLOW_LOCAL_SQLITE=true SITE_INDEXABLE=false npm run build` passed, including TypeScript and 31 static paths.
 - `npm test`: 17/17 passed. Typecheck passed; lint passed with 16 existing warnings and zero errors. Generated screenshots listed in UI-UX-REVIEW.md are ignored; production services and customer data were not used.
+
+## Professional selection continuity — 2026-12-20
+
+- `CI=true npm run test:e2e -- tests/e2e/z-professional-selection.spec.ts`: 2/2 passed in 13.5s after correcting focus timing. The test creates an actual lead, signs into the isolated administrator and reads the saved details: selected container reference and quantity 24 present, removed textured reference absent. Reload restores choices/preferences but not contact name; successful persistence clears the draft.
+- Single-reference page verifies reload and empty-drawer focus. Actual mobile drawer screenshot inspected at `test-results/professional-selection-mobile.png`.
+- Existing quote wizard test now removes a reference with invalid zero quantity, selects a different reference with quantity 18, and checks successful request details omit the removed quantity.
+- Typecheck passed; unit tests 17/17; lint passed with zero errors and 16 existing warnings. Full regression/build results recorded below after completion. All data fictional and services local/isolated.
+
+- First full run passed 17/18; the new test tried to read a response body after the real receipt redirect had discarded it. The assertion now reads the visible confirmation reference, then verifies that exact lead via the authenticated API. Application assertions remain intact; final full rerun passed 18/18 in 1.7 minutes.
+
+- Production build passed with `E2E_NEXT_DIST=true DB_DRIVER=sqlite DATABASE_URL=file:./deco-ui-review.db ALLOW_LOCAL_SQLITE=true SITE_INDEXABLE=false npm run build` (31 static paths, dynamic public/admin/API routes). Known development stream-cancellation messages appeared during interrupted browser transitions; all browser assertions passed.

@@ -1,12 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
-Updated: 2026-12-19
-Branch: `fix/editorial-controls-readability`
+Updated: 2026-12-20
+Branch: `fix/professional-selection-continuity`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
 
-- DONE (verified locally; PR integration pending) — Fourth UI/UX pass: fix catalogue-reader selector collision introduced by the third pass; verify every preview tab, next/previous, zoom and Escape. Improve faint placeholders, small mobile fields, dark date controls, focus and dialog touch targets. Final local browser suite passed 16/16; focused reader/contrast checks 2/2, unit tests 17/17, typecheck and lint (16 existing warnings) passed. Production build passed; awaiting PR CI/integration.
+- DONE (verified locally; PR integration pending) — Fifth UI/UX pass: professional reference selections/preferences were omitted from enquiries outside the form. Include readable reference summaries, restore per-page choices/preferences after reload within the same tab, keep drawer focus on removal, and disable removed quote quantities. Focused real-persistence checks 2/2 and final full browser regression 18/18 passed; typecheck, 17 unit tests and lint (16 existing warnings) passed. Production build passed; PR integration pending.
+
+- DONE — Fourth UI/UX pass merged in PR [#10](https://github.com/othmanee23/DecoBougies/pull/10) as `9edb1fb`, both CI gates passed on `7bf25f3` (run `50447593023`). Scope: fix catalogue-reader selector collision introduced by the third pass; verify every preview tab, next/previous, zoom and Escape. Improve faint placeholders, small mobile fields, dark date controls, focus and dialog touch targets. Final local browser suite passed 16/16; focused reader/contrast checks 2/2, unit tests 17/17, typecheck and lint (16 existing warnings) passed. Production build and PR CI passed.
 
 - DONE — Third UI/UX pass merged in PR [#9](https://github.com/othmanee23/DecoBougies/pull/9) as `0d859a1`, both CI gates passed on `8048d5c` (run `50445930070`). Scope: homepage discovery destinations, narrow product cards, skip/current-page navigation, custom-project step focus, recoverable catalogue/order/enquiry failures and persistent quote receipt. 14/14 browser tests, 17/17 unit tests, typecheck, lint (16 existing warnings) and production build passed. New browser recovery tests use isolated fictional data and real persistence; no production requests. See UI-UX-REVIEW.md.
 
