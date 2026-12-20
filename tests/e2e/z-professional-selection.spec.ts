@@ -12,7 +12,7 @@ test('professional selection survives reload and its preferences reach the saved
   await expect(page.locator('[data-add="textures"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('#qty-cylindriques')).toHaveValue('24')
   await expect(page.getByLabel('Nom *', { exact: true })).toHaveValue('')
-  expect(await page.evaluate(() => sessionStorage.getItem('deco-reference-draft:'+location.pathname))).not.toContain('Nom temporaire')
+  expect(await page.evaluate(() => sessionStorage.getItem('deco-professional-selection-v1'))).not.toContain('Nom temporaire')
   await page.locator('[data-open-selection]').first().click()
   const dialog = page.locator('#selection-dialog')
   await dialog.locator('.selection-row').filter({ hasText: 'Objets texturés' }).getByRole('button', { name: 'Retirer' }).click()
@@ -35,7 +35,7 @@ test('professional selection survives reload and its preferences reach the saved
   await expect(page).toHaveURL(/\/merci$/)
   await expect(page.getByRole('status')).toContainText(/PR-[0-9A-F]{16}/)
   const reference = (await page.getByRole('status').textContent())!.match(/PR-[0-9A-F]{16}/)![0]
-  expect(await page.evaluate(() => sessionStorage.getItem('deco-reference-draft:/produits/bougies-en-contenant'))).toBeNull()
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('deco-professional-selection-v1')!))).toEqual([])
 
   // This isolated test also runs alone; create the fixture administrator only if needed.
   const credentials = { email: 'qa-admin@example.invalid', password: 'Playwright-only-Password-123!' }
@@ -61,7 +61,7 @@ test('single-reference drafts restore preferences and empty drawer removal keeps
   await expect(page.locator('#summary-list')).toContainText('12')
   await page.locator('[data-open-selection]').first().click()
   const dialog = page.locator('#selection-dialog')
-  await dialog.getByRole('button', { name: 'Retirer', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Retirer Bougies piliers', exact: true }).click()
   await expect(dialog.locator('[data-close]')).toBeFocused()
   await expect(dialog).toContainText('Votre sélection est vide.')
   await page.keyboard.press('Escape')

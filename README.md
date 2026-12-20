@@ -83,3 +83,7 @@ npm run test:integration
 ## Cloudflare preview
 
 See [deployment/CLOUDFLARE.md](deployment/CLOUDFLARE.md) for the inspected account, tested Linux container build, local smoke test, costs and exact hosted deployment prerequisites. The temporary preview has not been deployed.
+
+### Sélection professionnelle partagée
+
+Sur les pages produits, collections et secteurs, « Ajouter au projet » alimente une sélection commune. « Mon projet » permet de revoir les références, modifier les quantités et préparer un devis. La sélection suit la navigation et les rechargements dans le même onglet ; elle reste distincte du panier particuliers. Les choix généraux de famille/collection ne sont pas transformés en références précises. Les coordonnées ne sont pas enregistrées dans ce brouillon. Une demande de devis réussie le vide ; un échec permet de réessayer sans perdre les choix. Le brief de création sur mesure garde son propre résumé.

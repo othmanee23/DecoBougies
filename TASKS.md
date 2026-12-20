@@ -1,12 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-20
-Branch: `fix/professional-selection-continuity`
+Branch: `feat/shared-professional-selection`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
 
-- DONE (verified locally; PR integration pending) — Fifth UI/UX pass: professional reference selections/preferences were omitted from enquiries outside the form. Include readable reference summaries, restore per-page choices/preferences after reload within the same tab, keep drawer focus on removal, and disable removed quote quantities. Focused real-persistence checks 2/2 and final full browser regression 18/18 passed; typecheck, 17 unit tests and lint (16 existing warnings) passed. Production build passed; PR integration pending.
+- DONE (verified locally; PR integration pending) — Shared professional project across product, collection and sector pages; canonical reference aliases, editable quantities, tab persistence/migration, global drawer, quote summaries and real saved enquiry. Keep custom-creation brief independent; no customer contact data stored. Final local browser regression 20/20, unit tests 19/19, typecheck, lint (16 existing warnings) and production build passed. PR integration underway. Next: finish shared-project verification/integration, then continue the remaining visual inventory.
+
+- DONE — PR [#11](https://github.com/othmanee23/DecoBougies/pull/11) merged as `62c6ba0`; CI run `50688604523` passed both gates. Fifth UI/UX pass: professional reference selections/preferences were omitted from enquiries outside the form. Include readable reference summaries, restore per-page choices/preferences after reload within the same tab, keep drawer focus on removal, and disable removed quote quantities. Focused real-persistence checks 2/2 and final full browser regression 18/18 passed; typecheck, 17 unit tests and lint (16 existing warnings) passed. Production build and PR CI passed.
 
 - DONE — Fourth UI/UX pass merged in PR [#10](https://github.com/othmanee23/DecoBougies/pull/10) as `9edb1fb`, both CI gates passed on `7bf25f3` (run `50447593023`). Scope: fix catalogue-reader selector collision introduced by the third pass; verify every preview tab, next/previous, zoom and Escape. Improve faint placeholders, small mobile fields, dark date controls, focus and dialog touch targets. Final local browser suite passed 16/16; focused reader/contrast checks 2/2, unit tests 17/17, typecheck and lint (16 existing warnings) passed. Production build and PR CI passed.
 
