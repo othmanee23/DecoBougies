@@ -23,6 +23,11 @@ export function prepareLegacyPresentation(html: string, path?: string): { html: 
       const key = link.getAttribute('data-sector') || link.getAttribute('data-product') || ''
       if (destinations[key]) link.setAttribute('href', destinations[key])
     }
+    // Selection must not accept clicks while only the historical page handler is ready.
+    for (const control of window.document.querySelectorAll<HTMLButtonElement>('button[data-add],button[data-open-selection],button#add,button#detail-add')) {
+      control.disabled = true
+      control.setAttribute('data-project-pending', '')
+    }
     const main = window.document.querySelector('main')
     const mainId = main?.id || 'db-main'
     if (main) { main.id = mainId; main.tabIndex = -1 }

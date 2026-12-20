@@ -14,7 +14,8 @@ export function LegacyPageScripts({ slug }: { slug: string }) {
     pageScript.onload = () => {
       if (!active) return
       integrationScript = document.createElement('script')
-      integrationScript.src = '/pages/integration.js'
+      integrationScript.type = 'module'
+      integrationScript.src = `/pages/integration.js?visit=${load}`
       integrationScript.async = false
       document.body.append(integrationScript)
     }

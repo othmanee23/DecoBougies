@@ -475,7 +475,7 @@ test('quote wizard focuses each new step and supports Enter without submitting e
   expect(savedResponse.status()).toBe(201)
   const submittedDetails = savedResponse.request().postDataJSON().details
   expect(submittedDetails.references).toContain('Contenants cylindriques — 18 pièce(s)')
-  expect(submittedDetails.reference_ids).toBe('contenants')
+  expect(submittedDetails.reference_ids).toBe('cylindriques')
   expect(submittedDetails).not.toHaveProperty('qty-piliers')
   await expect(page).toHaveURL(/\/merci$/)
   await expect(page.getByRole('status')).toContainText(/PR-[0-9A-F]{16}/)
