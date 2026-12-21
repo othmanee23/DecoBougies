@@ -207,6 +207,7 @@ test('B2C multi-product cart, reload, server-side checkout, admin login and orde
 })
 
 test('B2B quote form stores a distinct lead and admin can update its status and notes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#contact')
   await page.getByLabel('Nom *').fill('Client E2E')
   await page.getByLabel('Entreprise *').fill('Entreprise fictive E2E')
@@ -217,6 +218,9 @@ test('B2B quote form stores a distinct lead and admin can update its status and 
   await page.getByRole('button', { name: /Envoyer la demande/ }).click()
   await expect(page).toHaveURL(/merci/)
   await expect(page.getByRole('status')).toContainText(/PR-[0-9A-F]{16}/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merci pourvotre demande.')
+  await expect(page.locator('.art .number')).toBeVisible()
+  await page.screenshot({ path: 'test-results/quote-receipt-confirmed.png', fullPage: true })
   const leadReference = (await page.getByRole('status').textContent())!.match(/PR-[0-9A-F]{16}/)![0]
 
   await page.goto('/admin/login')
