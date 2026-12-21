@@ -1,12 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
-Updated: 2026-12-20
-Branch: `fix/editorial-layout-polish`
+Updated: 2026-12-21
+Branch: `fix/retail-layout-polish`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
 
-- DONE (verified locally; PR integration pending) — Eighth visual pass: professional hub typography, immediate enquiry/sector actions, aligned card footers and tablet grid; collection tablet grid; contact shortcut and mobile form priority. Responsive output verified; full local browser suite 24/24 plus final contact/layout checks 2/2, 19 unit tests, typecheck, lint (16 existing warnings) and production build passed. Final full suite required in CI before integration.
+- DONE (verified locally; PR integration pending) — Retail visual pass: align product actions, balance product detail columns, give narrow cart titles full width, clarify checkout field groups and compact narrow navigation. Verified at 320/390/768/1280px; browser suite 26/26, unit tests 19/19, typecheck, lint (16 existing warnings) and production build passed. Required CI and PR integration remain.
+
+- DONE — PR [#14](https://github.com/othmanee23/DecoBougies/pull/14) merged as `2f40786`; both CI gates passed on `59b13b0` (run `50696491111`, browser suite 25/25). Eighth visual pass: professional hub typography, immediate enquiry/sector actions, aligned card footers and tablet grid; collection tablet grid; contact shortcut and mobile form priority. Responsive output verified; full local browser suite 24/24 plus final contact/layout checks 2/2, 19 unit tests, typecheck, lint (16 existing warnings) and production build passed. Final CI and merge completed.
 
 - DONE — PR [#13](https://github.com/othmanee23/DecoBougies/pull/13) merged as `cbdf023`, both CI gates passed on `b6ad37f` (run `50693834323`). Seventh UI/UX pass: compact stable mobile utility header, 44px action targets, professional hero/caption contrast at 390/768/1024/1280px and readable small accent labels. Initial measured low contrast reproduced on real imagery. Shared project now renders with the page to reserve its space before initialization. Browser suite 23/23, unit tests 19/19, typecheck and lint (16 existing warnings) passed. Measured minima 4.98:1 ordinary text / 5.64:1 headings. Production build passed.
 
