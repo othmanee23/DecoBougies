@@ -24,3 +24,36 @@
 .shop-notice{scroll-margin-top:110px}
 .db-skip-link{position:fixed;top:8px;left:16px;z-index:1000;transform:translateY(-200%);padding:12px 18px;background:var(--iv);color:var(--ink);border:2px solid var(--ink);font:600 14px/1.5 Arial,sans-serif}
 .db-skip-link:focus{transform:none}
+
+/* Keep retail discovery and ordering calm across screen sizes. */
+.shop-card{display:flex;flex-direction:column}
+.shop-card .shop-photo{flex:none}
+.shop-card .shop-price{margin-top:auto;padding-top:16px;margin-bottom:16px;color:var(--ink)}
+.shop-card>.shop-btn{width:100%}
+.shop-card-feedback{min-height:88px}
+.shop-detail-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:clamp(28px,4vw,60px)}
+.shop-detail-layout>div{min-width:0}
+.shop-detail-title{font-size:clamp(2.5rem,4vw,4.4rem);line-height:1.06;overflow-wrap:anywhere}
+.shop-detail-layout .shop-price{color:var(--ink);margin:24px 0}
+.shop-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.shop-form-intro,.shop-field-wide,.shop-form>.shop-consent,.shop-form>.shop-btn,.shop-form>.shop-notice{grid-column:1/-1}
+.shop-form-intro h2{font:400 30px/1.15 Georgia,serif;margin:0 0 8px}
+.shop-form-intro p{font-size:13px;margin:0}
+.shop-field{min-width:0}
+.shop-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+.shop-row>div:first-child>div{font-size:14px;color:var(--muted);margin-top:5px}
+.shop-summary h2{margin:0 0 18px;font:400 28px/1.15 Georgia,serif}
+.shop-summary .shop-price{color:var(--ink)}
+@media(max-width:850px){.shop-detail-layout{grid-template-columns:1fr}.shop-detail-layout .shop-photo{max-height:500px;width:100%}}
+@media(max-width:530px){
+ .shop-header{gap:12px;padding-block:16px}
+ .shop-header nav{width:100%;justify-content:space-between;gap:0 12px}
+ .shop-form{grid-template-columns:1fr;gap:18px}
+ .shop-row{grid-template-columns:1fr auto;gap:12px;align-items:end}
+ .shop-row>div:first-child{grid-column:1/-1}
+ .shop-row>.shop-quantity{grid-column:1}
+ .shop-row>button{grid-column:2;justify-self:end}
+ .shop-summary{padding:20px}
+ .shop-detail-title{font-size:clamp(2.4rem,9vw,3rem)}
+}
+@media(max-width:360px){.shop-header nav{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.shop-header nav a{justify-self:start}}

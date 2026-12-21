@@ -179,3 +179,9 @@ After the accent correction, focused readability checks passed 2/2, typecheck an
 - Inspected real 390/768/1280px screenshots for professional/collection/contact layouts; professional responsive navigation also tested at 320 and 1024px. No horizontal overflow in tested layouts. Contact shortcut exposes the first field; keyboard activation of sector cards navigates correctly.
 - Next development streaming cancellation messages appeared during the route-heavy run; all assertions passed, and a fresh Professionnels visit emitted no page errors or console warnings. No production services or customer data used.
 - Production build passed: `E2E_NEXT_DIST=true DB_DRIVER=sqlite DATABASE_URL=file:./deco-ui-review.db ALLOW_LOCAL_SQLITE=true SITE_INDEXABLE=false npm run build` (31 static paths generated).
+
+## Retail layout polish — 2026-12-21
+
+Node 22.23.5. `CI=true npm run test:e2e`: **26/26 passed** (2.2m) against fresh isolated SQLite, including real fictional order/lead persistence, recovery, quantity controls and the new four-width retail layout/keyboard test. `npm test`: **19/19**. `npm run typecheck`: passed. `npm run lint`: zero errors, 16 existing warnings. Full-page before/after screenshots were inspected for shop, product, cart and checkout at 320/390/768/1280px; no horizontal overflow. Existing development stream-cancellation messages appeared during rapid admin transitions; browser/application assertions passed. No production data or infrastructure used. CI and merge evidence will be recorded in the PR.
+
+Production build passed with `E2E_NEXT_DIST=true DB_DRIVER=sqlite DATABASE_URL=file:./deco-ui-review.db ALLOW_LOCAL_SQLITE=true SITE_INDEXABLE=false npm run build`, including TypeScript and 31 generated static paths.
