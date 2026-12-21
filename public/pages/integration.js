@@ -58,11 +58,14 @@ import { mountProfessionalSelection } from './professional-selection.js'
  },true)
 })()
 if(location.pathname==='/merci'){
- const reference=sessionStorage.getItem('deco-lead-receipt');
- if(reference && /^PR-[0-9A-F]{16}$/.test(reference)){
-  const note=document.querySelector('.notice');if(note)note.textContent='Demande reçue. Votre référence : '+reference
-  const heading=document.querySelector('.status-grid p');if(heading)heading.textContent='Nous avons reçu les éléments de votre projet. Notre équipe reviendra vers vous via les coordonnées communiquées.'
- }else{
-  const note=document.querySelector('.notice');if(note)note.textContent='Aucune confirmation de réception pour cette visite. Si vous souhaitez nous présenter un projet, utilisez le formulaire de devis.'
+ let reference='';try{reference=sessionStorage.getItem('deco-lead-receipt')||''}catch{}
+ if(/^PR-[0-9A-F]{16}$/.test(reference)){
+  const status=document.querySelector('.status-grid');
+  const title=status?.querySelector('h1');if(title)title.innerHTML='Merci pour<br><em>votre demande.</em>'
+  const meta=status?.querySelector('.meta');if(meta)meta.textContent='Demande de devis / Confirmation'
+  const note=status?.querySelector('.notice');if(note)note.textContent='Demande reçue. Votre référence : '+reference
+  const intro=status?.querySelector('p');if(intro)intro.textContent='Nous avons reçu les éléments de votre projet. Notre équipe reviendra vers vous via les coordonnées communiquées.'
+  const mark=status?.querySelector('.art .number');if(mark)mark.hidden=false
+  const action=status?.querySelector('.actions .solid');if(action){action.href='/collections';action.setAttribute('data-route','/collections');action.innerHTML='Retour aux collections <span aria-hidden="true">↗</span>'}
  }
 }

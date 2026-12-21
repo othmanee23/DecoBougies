@@ -23,6 +23,26 @@ export function prepareLegacyPresentation(html: string, path?: string): { html: 
       const key = link.getAttribute('data-sector') || link.getAttribute('data-product') || ''
       if (destinations[key]) link.setAttribute('href', destinations[key])
     }
+    if (path === '/merci') {
+      // The server cannot read the tab's receipt. Never render success before it is restored.
+      const status = window.document.querySelector('.status-grid')
+      const heading = status?.querySelector('h1')
+      if (heading) heading.innerHTML = 'Votre<br><em>projet.</em>'
+      const meta = status?.querySelector('.meta')
+      if (meta) meta.textContent = 'Demande de devis / Votre projet'
+      const intro = status?.querySelector('p')
+      if (intro) intro.textContent = 'Présentez-nous votre projet pour préparer une demande de devis, ou poursuivez la découverte de nos créations.'
+      const note = status?.querySelector('.notice')
+      if (note) note.textContent = 'Aucune confirmation de réception pour cette visite. Vous pouvez nous présenter votre projet avec le formulaire de devis.'
+      const mark = status?.querySelector<HTMLElement>('.art .number')
+      if (mark) mark.hidden = true
+      const action = status?.querySelector<HTMLAnchorElement>('.actions .solid')
+      if (action) {
+        action.href = '/demander-un-devis'
+        action.setAttribute('data-route', '/demander-un-devis')
+        action.innerHTML = 'Présenter mon projet <span aria-hidden="true">↗</span>'
+      }
+    }
     if (path === '/professionnels') {
       const intro = window.document.querySelector('.trade-hub .head > p')
       if (intro) {
