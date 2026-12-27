@@ -20,7 +20,8 @@ export async function gate(request, env) {
   if (['/api/store/orders', '/api/store/leads'].includes(path)) {
     return privateResponse(JSON.stringify({ error: 'Les demandes en ligne ne sont pas encore disponibles.' }), 503, { 'Content-Type': 'application/json' })
   }
-  const publicApi = path === '/api/store/products' && ['GET', 'HEAD'].includes(request.method)
+  const publicApi = (path === '/api/store/products' || path.startsWith('/api/media/file/'))
+    && ['GET', 'HEAD'].includes(request.method)
   const administration = path === '/admin' || path.startsWith('/admin/')
     || ((path === '/api' || path.startsWith('/api/')) && !publicApi)
   // Protect first-user setup and CMS writes while the storefront is public.

@@ -24,7 +24,7 @@ test('admin setup rejects anonymous, invalid-host and missing-secret requests wi
 })
 test('public browsing needs no credentials while submissions remain disabled at the edge', async () => {
   const { env, calls } = environment()
-  for (const path of ['/', '/professionnels', '/boutique', '/api/store/products']) {
+  for (const path of ['/', '/professionnels', '/boutique', '/api/store/products', '/api/media/file/catalogue.webp']) {
     const response = await handleRequest(request(path, false), { ...env, PREVIEW_PASSWORD: '' })
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('www-authenticate'), null)
@@ -33,7 +33,7 @@ test('public browsing needs no credentials while submissions remain disabled at 
     assert.equal((await handleRequest(new Request(url + path, { method: 'POST' }), env)).status, 503)
   }
   assert.equal((await handleRequest(new Request(url + '/', { method: 'POST' }), env)).status, 401)
-  assert.equal(calls(), 4)
+  assert.equal(calls(), 5)
 })
 test('robots stays noindex and does not start a paid container', async () => {
   const { env, calls } = environment()
