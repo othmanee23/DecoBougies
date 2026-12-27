@@ -1,12 +1,14 @@
 # Déco Bougies — persistent execution checklist
 
-Updated: 2026-12-21
-Branch: `fix/final-visual-review`
+Updated: 2026-12-27
+Branch: `docs/no-extra-cost-preview`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
 
-- DONE (verified locally; PR integration pending) — Final visual inventory: homepage, six sectors, catalogue, custom creation and receipt pages at 320/768/1280px. Corrected quotation receipt showing thank-you/checkmark without a saved enquiry; neutral server/no-script state and real successful receipt verified. Browser suite 27/27; focused receipt/order rerun 3/3; unit tests 19/19, typecheck, lint (16 existing warnings) and build passed. Final owner content/imagery approval remains external.
+- DONE (local verification; documentation PR pending) — 2026-12-27 no-extra-cost preparation: 19/19 unit tests and 27/27 browser tests passed. Review homepage/admin return HTTP 200 on loopback port 3017. No hosted resources created. Deployment remains blocked by the zero-additional-charge constraint; Cloudflare container overage cannot be guaranteed absent.
+
+- DONE — PR [#16](https://github.com/othmanee23/DecoBougies/pull/16) merged as `656af30` after both CI gates passed (run `50879162404`). Final visual inventory: homepage, six sectors, catalogue, custom creation and receipt pages at 320/768/1280px. Corrected quotation receipt showing thank-you/checkmark without a saved enquiry; neutral server/no-script state and real successful receipt verified. Browser suite 27/27; focused receipt/order rerun 3/3; unit tests 19/19, typecheck, lint (16 existing warnings) and build passed. Final owner content/imagery approval remains external.
 
 - DONE — PR [#15](https://github.com/othmanee23/DecoBougies/pull/15) merged as `996b9d1`; both CI gates passed on `f186e04` (run `50802508134`, browser suite 26/26). Retail visual pass: align product actions, balance product detail columns, give narrow cart titles full width, clarify checkout field groups and compact narrow navigation. Verified at 320/390/768/1280px; browser suite 26/26, unit tests 19/19, typecheck, lint (16 existing warnings) and production build passed. CI and merge completed.
 
@@ -29,7 +31,7 @@ Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/ot
 
 - DONE (local) — Owner chose Cloudflare and a temporary preview. Dashboard and CLI account match; Workers Paid is active, no DécoBougies app/domain exists. Linux amd64 container build and runtime smoke passed; 16 unit tests, typecheck and lint (16 existing warnings) pass. See [deployment/CLOUDFLARE.md](deployment/CLOUDFLARE.md). Hosted preview remains blocked below.
 - DONE — Dedicated account-scoped Workers Scripts/Containers token created after owner approval, saved privately in ignored mode-600 `.env.cloudflare.local`, expires 2027-01-18. Read-only token/container verification passed; shared default login unchanged.
-- BLOCKED BY OWNER SCOPE — Owner selected **$0 — preparation only**. No hosted deployment or paid resource provisioning is authorized. Separate staging database/media and protected preview access remain prerequisites if deployment is later approved.
+- BLOCKED BY OWNER COST LIMIT — Owner reconfirmed **no additional charges beyond the existing $5/month Cloudflare plan**. Continue local verification/preparation only. The usage-billed container cannot guarantee zero overage and remains undeployed; no new paid staging database/storage is authorized. Separate staging data/media and protected preview access remain prerequisites. See deployment/CLOUDFLARE.md.
 
 
 - IN PROGRESS — UI/UX remains unfinished. Navigation defects are recorded and corrected in the first pass. Continue [UI-UX-REVIEW.md](UI-UX-REVIEW.md), including commerce and professional form states, and obtain visual acceptance before launch.
