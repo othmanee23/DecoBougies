@@ -29,8 +29,10 @@ set `X-Robots-Tag: noindex, nofollow`, and prevent caching of all preview respon
 The Worker wrapper uses a dedicated HTTP Basic password, checked before any container access.
 Credentials are stored only in ignored local files and Worker secrets; Payload retains its own admin authentication.
 
-Candidate name: `deco-bougies-preview`; candidate address:
-`https://deco-bougies-preview.othmane-dev.workers.dev` — not provisioned or live.
+Deployed name: `deco-bougies-preview`; protected address:
+`https://deco-bougies-preview.othmane-dev.workers.dev`.
+Initial Worker version: `353aea5b-73a3-433c-951a-c44fcd7f1fe8`.
+Application ID: `aebfcab264bb44f79e141fde4f628f77`.
 Use one `basic` instance initially, with a 60-second inactivity timeout. Measure memory/startup
 before deciding whether a larger instance is needed. Use a single instance while CMS caches
 remain process-local. No automatic production deploy is added to CI.
@@ -66,7 +68,7 @@ Containers are usage-billed on top of the existing Workers Paid plan. A `basic` 
 720 hours is about $6.26 memory + $0.68 disk after the included allowances; active CPU,
 network, Worker and Durable Object usage are additional. Included allowances are shared
 with the rest of the account. A sleeping preview should consume less, but this is not a quote
-or guaranteed budget cap. No paid container has been provisioned.
+or guaranteed budget cap. Deployment is now provisioned under the subsequent explicit authorization below.
 
 The owner subsequently chose Cloudflare explicitly and authorized deployment with costs kept low.
 This supersedes the earlier preparation-only restriction. It does not authorize unrelated services,
@@ -123,3 +125,19 @@ The test starts its own named container on loopback port 3217, checks the real c
 public/admin pages, private order access, 404/noindex and restart consistency, then removes
 only that container. It uses fictional S3 credentials and does **not** verify upload behavior;
 `npm run test:storage` covers the isolated storage lifecycle separately.
+
+## Hosted verification
+
+Anonymous requests return 401 before container startup; robots.txt returns Disallow all directly.
+Authenticated catalogue/home/admin requests return 200, with private/no-store and noindex headers.
+First observed cold request took 16.8 seconds; subsequent homepage/admin responses took 1.7s/0.7s.
+One basic instance was observed in WEUR: 0.25 vCPU, 1024 MB RAM, 4000 MB disk.
+Desktop homepage/professional/admin rendering has no browser JavaScript errors. Admin redirects
+to first-user creation: the owner must choose their real email/password. The production catalogue
+is empty; no demo products, customer records or admin accounts were created during verification.
+Hosted admin login/upload/write journeys remain unverified until the owner account and approved
+content are available. Existing local isolated tests do not substitute for those hosted checks.
+
+Idle lifecycle verified through the control plane: singleton stopped at 17:23:05Z after browser
+verification ended. The next authenticated catalogue request restarted it and returned 200 in
+5.94 seconds with unchanged data. No synthetic keep-alive monitor is configured.
