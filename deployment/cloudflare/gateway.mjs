@@ -14,6 +14,19 @@ export async function gate(request, env) {
   if (url.protocol !== 'https:') return privateResponse('HTTPS required', 400)
   // Crawlers and liveness checks must never wake the paid container.
   if (url.pathname === '/robots.txt') return privateResponse('User-agent: *\nDisallow: /\n', 200, { 'Content-Type': 'text/plain' })
+  let path
+  try { path = decodeURIComponent(url.pathname).replace(/\/{2,}/g, '/') }
+  catch { return privateResponse('Invalid path', 400) }
+  if (['/api/store/orders', '/api/store/leads'].includes(path)) {
+    return privateResponse(JSON.stringify({ error: 'Les demandes en ligne ne sont pas encore disponibles.' }), 503, { 'Content-Type': 'application/json' })
+  }
+  const publicApi = (path === '/api/store/products' || path.startsWith('/api/media/file/'))
+    && ['GET', 'HEAD'].includes(request.method)
+  const administration = path === '/admin' || path.startsWith('/admin/')
+    || ((path === '/api' || path.startsWith('/api/')) && !publicApi)
+  // Protect first-user setup and CMS writes while the storefront is public.
+  const protectedWrite = !['GET', 'HEAD', 'OPTIONS'].includes(request.method) && !publicApi
+  if (!administration && !protectedWrite) return null
   if (!env.PREVIEW_PASSWORD || env.PREVIEW_PASSWORD.length < 32) return privateResponse('Preview unavailable', 503)
   const supplied = request.headers.get('authorization') || ''
   const expected = 'Basic ' + btoa('deco:' + env.PREVIEW_PASSWORD)

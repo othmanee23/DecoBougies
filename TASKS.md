@@ -1,10 +1,13 @@
 # Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-27
-Branch: `feat/cloudflare-container-preview`
+Branch: `fix/public-cloudflare-site`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
+
+- DONE (implementation and hosted verification) — Owner requested public browsing. Removed the site-wide gate while retaining first-admin/CMS protection and explicit edge blocks for submissions. 24 unit tests and gateway/container build pass. Clean unauthenticated browser verified home/professional/shop 200, no password challenge or JavaScript errors; catalogue 200, admin/bootstrap 401 and submission endpoints 503. Version `8e7c4b7c-d817-471c-ba75-7c261004de23` (includes public read-only media downloads). PR quality checks and integration evidence are recorded in the public-access PR [#19](https://github.com/othmanee23/DecoBougies/pull/19).
+- DONE — Initial Cloudflare deployment PR #18 merged as `1ea8733` after all three CI jobs passed. Protected hosted verification and sleep/wake checks passed.
 
 - IN PROGRESS — Owner explicitly selected economical Cloudflare deployment, superseding the earlier preparation-only cost restriction. Implemented a password-protected gateway, singleton basic container, 60-second idle timeout, noindex/private responses and separate runtime secrets. Uses existing production database/storage; submissions disabled, no production fixtures or migrations. Local gateway tests 23/23, typecheck, lint and container build/smoke pass. Protected deployment is live; desktop/mobile pages, admin bootstrap, private API denial and noindex/404 verified. Idle shutdown and subsequent wake (200 in 5.94s) verified. PR [#18](https://github.com/othmanee23/DecoBougies/pull/18) records CI/merge completion; deployment implementation and read-only hosted verification are complete. Owner must create the first real admin account; catalogue is empty.
 - DONE — PR #17 merged as `e5f2c2d`; prior no-extra-cost preparation evidence remains historical.
