@@ -2,6 +2,14 @@
 
 Updated: 2026-12-27
 
+## Cloudflare deployment verification — 2026-12-27
+
+- Gateway regression tests cover authentication before container access, host/config rejection, robots without a container wake, forwarding/cookie preservation, private headers and safe failures without write retries. `npm test`: 23/23 passed.
+- `npm run typecheck` passed; `npm run lint`: zero errors, 16 existing warnings.
+- `deployment/cloudflare`: pinned `npm ci` and `npm run build` passed. Linux amd64 image `sha256:9b32d1bc8532443572e25133fdb0fa4b932a8e9dd6b27730c3f4a8e960dc4b62` built the standalone production app successfully.
+- `npm run test:container` passed against isolated local PostgreSQL: homepage/shop/admin/catalogue, private-order denial, 404/noindex, restart consistency, unprivileged runtime and no environment/database files in the image. Fictional storage credentials; no production writes.
+- `cf deploy --prebuilt --dry-run --secrets-file ...` passed, declaring only APP, RUNTIME_CONFIG and PREVIEW_PASSWORD. Hosted deployment verification and CI are still in progress.
+
 ## Local preparation under the no-extra-charge limit — 2026-12-27
 
 - Supported Node 22.23.5: `npm test` passed 19/19; `CI=true npm run test:e2e` passed 27/27 in 2.3 minutes using the disposable local SQLite database and fictional data. Actual admin, B2C/B2B persistence, recovery, navigation and responsive checks passed.

@@ -1,10 +1,13 @@
 # Déco Bougies — persistent execution checklist
 
 Updated: 2026-12-27
-Branch: `docs/no-extra-cost-preview`
+Branch: `feat/cloudflare-container-preview`
 Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/othmanee23/DecoBougies/pull/1) merged to `main` as `7a389a7`. Latest feature head `c38ccb7` passed all GitHub quality gates in run `49305976321`.
 
 ## Current state
+
+- IN PROGRESS — Owner explicitly selected economical Cloudflare deployment, superseding the earlier preparation-only cost restriction. Implemented a password-protected gateway, singleton basic container, 60-second idle timeout, noindex/private responses and separate runtime secrets. Uses existing production database/storage; submissions disabled, no production fixtures or migrations. Local gateway tests 23/23 and typecheck pass; container build, hosted verification and PR workflow pending.
+- DONE — PR #17 merged as `e5f2c2d`; prior no-extra-cost preparation evidence remains historical.
 
 - DONE (local verification; documentation PR pending) — 2026-12-27 no-extra-cost preparation: 19/19 unit tests and 27/27 browser tests passed. Review homepage/admin return HTTP 200 on loopback port 3017. No hosted resources created. Deployment remains blocked by the zero-additional-charge constraint; Cloudflare container overage cannot be guaranteed absent.
 
@@ -27,11 +30,11 @@ Baseline: initial import `092e1d2`; implementation PR [#1](https://github.com/ot
 - DONE — PR [#8](https://github.com/othmanee23/DecoBougies/pull/8) merged as `2e1758a` after both CI jobs passed on `4380b4c` (run `50443852921`). Second UI/UX correction: nearby cart feedback, editable bounded quantities, responsive checkout summary and quote-step focus/keyboard navigation. Full browser suite 11/11 and focused validation/consent checks passed, including actual final quote persistence; 16 unit tests, typecheck, lint (16 existing warnings) and production build passed. See UI-UX-REVIEW.md and TESTS.md. Remaining visual inventory/failure-state review continues in pass three.
 - DONE — Navigation PR [#7](https://github.com/othmanee23/DecoBougies/pull/7) merged as `b7c4f95` after both CI gates passed on `039544e` (run `50442354491`). Full local suite 9/9, unit tests 16/16, typecheck, lint (16 existing warnings) and production build passed. Mobile menu interactions were verified on all 28 templates.
 - Local review: `http://127.0.0.1:3017`, separate ignored `deco-ui-review.db`. Earlier demo markup had already lost form controls; original databases were preserved and current pages imported only into this review copy. No production/database/provider changes.
-- DONE — Cloudflare preparation PR [#6](https://github.com/othmanee23/DecoBougies/pull/6) merged as `2efdcd3` after both CI jobs passed. The owner's $0/preparation-only limit remains in force.
+- DONE — Cloudflare preparation PR [#6](https://github.com/othmanee23/DecoBougies/pull/6) merged as `2efdcd3` after both CI jobs passed. The earlier $0/preparation-only limit was superseded by the explicit Cloudflare deployment request.
 
 - DONE (local) — Owner chose Cloudflare and a temporary preview. Dashboard and CLI account match; Workers Paid is active, no DécoBougies app/domain exists. Linux amd64 container build and runtime smoke passed; 16 unit tests, typecheck and lint (16 existing warnings) pass. See [deployment/CLOUDFLARE.md](deployment/CLOUDFLARE.md). Hosted preview remains blocked below.
 - DONE — Dedicated account-scoped Workers Scripts/Containers token created after owner approval, saved privately in ignored mode-600 `.env.cloudflare.local`, expires 2027-01-18. Read-only token/container verification passed; shared default login unchanged.
-- BLOCKED BY OWNER COST LIMIT — Owner reconfirmed **no additional charges beyond the existing $5/month Cloudflare plan**. Continue local verification/preparation only. The usage-billed container cannot guarantee zero overage and remains undeployed; no new paid staging database/storage is authorized. Separate staging data/media and protected preview access remain prerequisites. See deployment/CLOUDFLARE.md.
+- HISTORICAL (superseded by explicit deployment authorization above) — Owner reconfirmed **no additional charges beyond the existing $5/month Cloudflare plan**. Continue local verification/preparation only. The usage-billed container cannot guarantee zero overage and remains undeployed; no new paid staging database/storage is authorized. Separate staging data/media and protected preview access remain prerequisites. See deployment/CLOUDFLARE.md.
 
 
 - IN PROGRESS — UI/UX remains unfinished. Navigation defects are recorded and corrected in the first pass. Continue [UI-UX-REVIEW.md](UI-UX-REVIEW.md), including commerce and professional form states, and obtain visual acceptance before launch.

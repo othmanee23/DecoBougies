@@ -1,4 +1,4 @@
-# Cloudflare preview preparation
+# Cloudflare protected deployment
 
 ## Account inspected on 2026-12-19
 
@@ -26,7 +26,8 @@ vinext or assume that the complete Payload backend works in the Workers isolate.
 A Worker will route authenticated preview requests to one named Durable Object/container.
 The Worker must check preview access before starting the container, reject unapproved hosts,
 set `X-Robots-Tag: noindex, nofollow`, and prevent caching of all preview responses.
-Cloudflare Access setup and the Worker wrapper remain to be configured and verified after access approval.
+The Worker wrapper uses a dedicated HTTP Basic password, checked before any container access.
+Credentials are stored only in ignored local files and Worker secrets; Payload retains its own admin authentication.
 
 Candidate name: `deco-bougies-preview`; candidate address:
 `https://deco-bougies-preview.othmane-dev.workers.dev` — not provisioned or live.
@@ -52,8 +53,10 @@ The entrypoint writes the public CA to a restricted temporary file before starti
 Defaults keep indexing, legal readiness, orders and leads disabled. Enable test submissions
 only on the isolated staging database after configuring preview access.
 
-Do not pass `.env.supabase.local` or `.env.storage.local` to the preview: those target production.
-Create/authorize a separate staging database and media bucket with separate credentials first.
+The owner subsequently authorized economical Cloudflare deployment. This protected production
+review uses the existing production database and private bucket, not an isolated staging environment.
+Never run fixtures, smoke-test writes, seeds or resets against it. Customer submissions remain disabled.
+Use the isolated local PostgreSQL database for write tests. No additional paid staging project is provisioned.
 No automatic schema migration or seed runs when the container starts.
 
 ## Costs and approval gate
@@ -65,22 +68,33 @@ network, Worker and Durable Object usage are additional. Included allowances are
 with the rest of the account. A sleeping preview should consume less, but this is not a quote
 or guaranteed budget cap. No paid container has been provisioned.
 
-On 2026-12-27, the owner reconfirmed **no additional charges beyond the existing $5/month plan** after
-requesting deployment. Local verification and deployment preparation are authorized;
-usage-billed hosting and a new paid staging database/storage are paused. The earlier
-$10/$25 amounts were proposed additional budgets, not required plans or quotes, and
-were not accepted. Do not interpret a later “go ahead” to continue local preparation as
-permission to incur hosting charges.
+The owner subsequently chose Cloudflare explicitly and authorized deployment with costs kept low.
+This supersedes the earlier preparation-only restriction. It does not authorize unrelated services,
+a new paid database, account-wide changes or unlimited scaling. The gateway uses one constant
+Durable Object identity and a basic container with a 60-second inactivity timeout. Unauthenticated
+requests do not start the container; robots.txt is served directly by the Worker. Worker CPU is
+limited to 50ms per invocation. These controls reduce usage but are not a monthly billing cap.
 
-Included Cloudflare allowances are shared with other applications. A sleeping container
-may fit within them, but the prepared architecture does not guarantee a zero-overage
-bill. Do not deploy it under the current cost constraint. Do not change account-wide
-limits or the shared login, since other projects use this account.
+## Deploying the protected runtime
 
-Before a later hosted deployment: confirm an acceptable cost arrangement, provide an
-isolated staging database and media credentials, and configure protected preview access.
-Then verify actual admin login, upload/download, B2C/B2B journeys, persistence across
-restart and rollback on that staging environment. No public preview URL currently exists.
+From `deployment/cloudflare`, install the pinned toolchain with `npm ci`, then run `npm run build`.
+Vite builds both the gateway and the allowlisted linux/amd64 Docker image. Use the dedicated
+Cloudflare credential for this command only, preserving the shared CLI login. Inspect
+`cf deploy --prebuilt --dry-run --secrets-file ../../.env.cloudflare-runtime.local.json` before
+`cf deploy --prebuilt --secrets-file ../../.env.cloudflare-runtime.local.json`.
+
+The ignored mode-600 JSON file declares only `RUNTIME_CONFIG` and `PREVIEW_PASSWORD`.
+The runtime JSON contains the existing production database/storage settings, a separately generated
+Payload secret, and the Supabase CA. The Cloudflare API token must never enter Worker secrets.
+Private owner access is stored in `.env.cloudflare-preview-access.local` (also ignored, mode 600).
+No schema migration or content import runs during deployment. All preview responses are private,
+uncached and non-indexable. Production indexing and customer submissions require approved business
+and legal content. Password-reset email remains unconfigured.
+
+To roll back application code, rebuild/redeploy a previously verified commit while preserving these
+runtime secrets. No database rollback is implied. To stop hosting charges, disable/remove only this
+application's container through the provider after confirming it is stopped; a Worker-only rollback
+is not proof that a container stopped. Do not alter other account applications.
 
 ## Continue without hosted charges
 
