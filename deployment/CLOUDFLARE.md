@@ -65,13 +65,32 @@ network, Worker and Durable Object usage are additional. Included allowances are
 with the rest of the account. A sleeping preview should consume less, but this is not a quote
 or guaranteed budget cap. No paid container has been provisioned.
 
-The owner selected **$0 — preparation only**. Do not provision hosted resources, deploy the
-preview, or incur new infrastructure charges under the current authorization. Dedicated
-credential creation/storage was separately approved and completed without paid provisioning.
-Before any later deployment: obtain new spending/deployment authorization and
-provide/authorize an isolated staging database and storage. Review the protected preview
-access configuration before publication. Then verify actual admin login, upload/download,
-B2C/B2B journeys, persistence across restart and rollback on that staging environment.
+On 2026-12-27, the owner reconfirmed **no additional charges beyond the existing $5/month plan** after
+requesting deployment. Local verification and deployment preparation are authorized;
+usage-billed hosting and a new paid staging database/storage are paused. The earlier
+$10/$25 amounts were proposed additional budgets, not required plans or quotes, and
+were not accepted. Do not interpret a later “go ahead” to continue local preparation as
+permission to incur hosting charges.
+
+Included Cloudflare allowances are shared with other applications. A sleeping container
+may fit within them, but the prepared architecture does not guarantee a zero-overage
+bill. Do not deploy it under the current cost constraint. Do not change account-wide
+limits or the shared login, since other projects use this account.
+
+Before a later hosted deployment: confirm an acceptable cost arrangement, provide an
+isolated staging database and media credentials, and configure protected preview access.
+Then verify actual admin login, upload/download, B2C/B2B journeys, persistence across
+restart and rollback on that staging environment. No public preview URL currently exists.
+
+## Continue without hosted charges
+
+Run `npm run test:e2e` locally for the isolated browser journeys. It starts its own loopback
+server and disposable SQLite database and uses fictional accounts, orders and leads.
+This verifies the application locally, not Cloudflare or hosted PostgreSQL readiness.
+Use the existing isolated review database for owner review; never load the production
+Supabase/storage environment files into local tests or run seeds against production.
+The reviewed Dockerfile and local container smoke procedure below remain available for
+future deployment verification; no cloud resource is needed to build an image locally.
 
 ## References
 

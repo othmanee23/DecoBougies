@@ -1,6 +1,13 @@
 # QA and verification record
 
-Updated: 2026-12-20
+Updated: 2026-12-27
+
+## Local preparation under the no-extra-charge limit — 2026-12-27
+
+- Supported Node 22.23.5: `npm test` passed 19/19; `CI=true npm run test:e2e` passed 27/27 in 2.3 minutes using the disposable local SQLite database and fictional data. Actual admin, B2C/B2B persistence, recovery, navigation and responsive checks passed.
+- Inspected the generated 320px checkout screenshot. Existing development-server destination-stream cancellation messages occurred during route transitions; browser assertions passed. This does not verify a hosted runtime.
+- Started the separate local review database on loopback `http://127.0.0.1:3017`; homepage and `/admin` returned HTTP 200. No cloud resources, production database writes, live credentials in tests or public deployment.
+- Documentation-only change records the owner's explicit no-additional-charges limit and closes PR #16 in the task ledger. Existing Docker smoke evidence remains dated 2026-12-19; it was not rerun in this pass.
 
 ## Commerce and form usability — 2026-12-19
 
