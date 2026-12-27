@@ -12,13 +12,28 @@ function environment(fetch = async () => new Response('app')) {
   } }
   return { env, calls: () => calls }
 }
-test('preview rejects anonymous, invalid-host and missing-secret requests without waking a container', async () => {
+test('admin setup rejects anonymous, invalid-host and missing-secret requests without waking a container', async () => {
   const { env, calls } = environment()
-  assert.equal((await handleRequest(request('/', false), env)).status, 401)
+  assert.equal((await handleRequest(request('/admin', false), env)).status, 401)
+  assert.equal((await handleRequest(request('/%61dmin/create-first-user', false), env)).status, 401)
+  assert.equal((await handleRequest(request('/api/users/first-register', false), env)).status, 401)
   assert.equal((await handleRequest(new Request('https://unapproved.invalid/'), env)).status, 421)
-  assert.equal((await handleRequest(request(), { ...env, PREVIEW_PASSWORD: '' })).status, 503)
-  assert.equal((await handleRequest(request(), { ...env, PREVIEW_PASSWORD: 'a'.repeat(40) })).status, 401)
+  assert.equal((await handleRequest(request('/admin'), { ...env, PREVIEW_PASSWORD: '' })).status, 503)
+  assert.equal((await handleRequest(request('/admin'), { ...env, PREVIEW_PASSWORD: 'a'.repeat(40) })).status, 401)
   assert.equal(calls(), 0)
+})
+test('public browsing needs no credentials while submissions remain disabled at the edge', async () => {
+  const { env, calls } = environment()
+  for (const path of ['/', '/professionnels', '/boutique', '/api/store/products']) {
+    const response = await handleRequest(request(path, false), { ...env, PREVIEW_PASSWORD: '' })
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('www-authenticate'), null)
+  }
+  for (const path of ['/api/store/leads', '/api/store/orders']) {
+    assert.equal((await handleRequest(new Request(url + path, { method: 'POST' }), env)).status, 503)
+  }
+  assert.equal((await handleRequest(new Request(url + '/', { method: 'POST' }), env)).status, 401)
+  assert.equal(calls(), 4)
 })
 test('robots stays noindex and does not start a paid container', async () => {
   const { env, calls } = environment()
@@ -47,7 +62,9 @@ test('authenticated preview preserves requests and cookies but strips preview au
 test('startup failures do not leak backend details or retry a write', async () => {
   let attempts = 0
   const { env } = environment(async () => { attempts++; throw new Error('secret-backend-address') })
-  const response = await handleRequest(request('/api/store/orders'), env)
+  const response = await handleRequest(new Request(url + '/api/users/login', {
+    method: 'POST', headers: { authorization: 'Basic ' + btoa('deco:' + password) }, body: 'fictional',
+  }), env)
   assert.equal(response.status, 503)
   assert.equal(attempts, 1)
   assert.ok(!(await response.text()).includes('secret-backend-address'))

@@ -2,6 +2,13 @@
 
 Updated: 2026-12-27
 
+## Public Cloudflare browsing — 2026-12-27
+
+- Owner requested removal of website-wide sign-in. Gateway now allows public pages/catalogue reads; admin/CMS and other writes remain protected while first-user setup is unclaimed. Order/enquiry paths explicitly return 503 at the edge.
+- `npm test`: 24/24; lint: zero errors/16 existing warnings; typecheck and gateway/container build passed. Existing application image is unchanged. Dry run and deployment passed; Worker version `ca217c0f-9601-42fc-b72d-f5173e45e203`.
+- Fresh Playwright browser with no credentials: homepage, professionals and shop return 200 with no WWW-Authenticate header and no JavaScript errors. Read-only catalogue returns 200; admin and first-register API return 401; order/enquiry endpoints return 503. No production writes or fixtures.
+- Automatic approval initially rejected public submission routing; the deployed safer revision explicitly blocks those paths before reaching the container. No resource, subscription, schema or runtime-secret changes.
+
 ## Cloudflare deployment verification — 2026-12-27
 
 - Gateway regression tests cover authentication before container access, host/config rejection, robots without a container wake, forwarding/cookie preservation, private headers and safe failures without write retries. `npm test`: 23/23 passed.

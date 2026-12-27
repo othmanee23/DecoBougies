@@ -1,4 +1,22 @@
-# Cloudflare protected deployment
+# Cloudflare deployment
+
+## Current access policy
+
+Verified live version: `ca217c0f-9601-42fc-b72d-f5173e45e203`. Fresh anonymous browser: public
+home/professional/shop 200 without challenges or JavaScript errors; catalogue 200;
+admin/first-register API 401; submission endpoints 503.
+
+The owner requested normal public browsing after the initial protected deployment. Public
+pages and the read-only catalogue API no longer require a preview password. Admin pages,
+CMS APIs and other writes retain the existing private credential while first-admin setup is
+unclaimed. Order/enquiry endpoints return 503 directly at the gateway; the runtime also
+keeps submissions disabled. Robots/noindex remain in place pending the final domain/content.
+One basic singleton and idle shutdown remain configured. Public visitors can now wake it,
+so usage billing depends on public traffic. No new resources or subscriptions are added.
+
+The initial protected-deployment history below is retained as dated evidence; this policy
+supersedes its website-wide authentication statements.
+
 
 ## Account inspected on 2026-12-19
 

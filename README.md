@@ -82,7 +82,7 @@ npm run test:integration
 
 ## Cloudflare preview
 
-Protected preview: https://deco-bougies-preview.othmane-dev.workers.dev. Owner credentials are in the ignored local `.env.cloudflare-preview-access.local` file. See [deployment/CLOUDFLARE.md](deployment/CLOUDFLARE.md) for deployment, cost controls, verification and remaining launch prerequisites. Customer submissions and indexing remain disabled.
+Public website: https://deco-bougies-preview.othmane-dev.workers.dev. Public browsing needs no password. Admin setup remains protected; its owner credentials are in the ignored local `.env.cloudflare-preview-access.local` file. See [deployment/CLOUDFLARE.md](deployment/CLOUDFLARE.md) for deployment, cost controls, verification and remaining launch prerequisites. Customer submissions and indexing remain disabled.
 
 ### Sélection professionnelle partagée
 

@@ -78,3 +78,7 @@ are private/no-store/noindex. Existing Supabase production PostgreSQL/private st
 the persistent services; no new paid staging database is created. Orders/leads and indexing
 remain disabled pending business/legal acceptance. Isolated local databases verify writes.
 Runtime secrets are injected server-side; the image contains none. See deployment/CLOUDFLARE.md.
+
+Public-access update: the gateway now allows anonymous page/catalogue reads. Only admin/CMS
+and other write paths require the private credential; orders/leads return 503 at the edge.
+This supersedes website-wide Basic authentication described above. Idle shutdown remains.
