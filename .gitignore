@@ -11,3 +11,8 @@ media-uploads
 test-results
 playwright-report
 .ui-review-artifacts
+
+# Cloudflare build output and local runtime state
+deployment/cloudflare/.cloudflare
+deployment/cloudflare/dist
+deployment/cloudflare/.wrangler

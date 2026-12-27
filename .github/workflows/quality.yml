@@ -7,6 +7,22 @@ on:
     branches: [main]
 
 jobs:
+  cloudflare-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+          cache-dependency-path: deployment/cloudflare/package-lock.json
+      - run: npm ci
+        working-directory: deployment/cloudflare
+      - name: Build gateway and credential-free container image
+        run: npm run build
+        working-directory: deployment/cloudflare
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -5,5 +5,5 @@ import nextTs from 'eslint-config-next/typescript'
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next/**', '.next-e2e/**', 'node_modules/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', '.next-e2e/**', 'node_modules/**', 'out/**', 'build/**', 'next-env.d.ts', 'deployment/cloudflare/.cloudflare/**', 'deployment/cloudflare/dist/**']),
 ])

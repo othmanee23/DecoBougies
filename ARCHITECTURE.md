@@ -67,3 +67,14 @@ Les choix de références et contrôles de préférences produit sont conservés
 ### Shared professional project
 
 `public/pages/professional-selection.js` owns the editorial reference selection. It normalizes historical per-page aliases to ten approved reference/family/collection IDs, migrates older per-page drafts once and stores only those IDs and bounded reference preferences in tab-scoped sessionStorage. Contact details and enquiry text remain outside this draft. The separate retail cart is unchanged. All editorial pages expose the project drawer; reference pages and the quote wizard reflect the same state. The custom-creation wizard keeps its own brief and summary. Integration includes the project in real quote submissions and clears it only after a successful persisted response; failed requests retain it. Quantities and availability are requests for manual quotation, not inventory promises or retail totals.
+
+## Protected Cloudflare runtime
+
+The deployment gateway runs in Workers; Next.js/Payload runs in a regular Node container,
+not in the Worker isolate. One constant Durable Object identity routes all authenticated
+requests to a basic container, with a 60-second inactivity timeout. HTTP Basic protects the
+preview before container startup, and Payload separately protects admin sessions. Responses
+are private/no-store/noindex. Existing Supabase production PostgreSQL/private storage remain
+the persistent services; no new paid staging database is created. Orders/leads and indexing
+remain disabled pending business/legal acceptance. Isolated local databases verify writes.
+Runtime secrets are injected server-side; the image contains none. See deployment/CLOUDFLARE.md.
